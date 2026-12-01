@@ -2,6 +2,7 @@
 // (?sessionId=…&success=true|false[&errorCode=…]). Its full https address is the VIVASCORE_RETURN_URL secret.
 // Makes no API call: it records the outcome and goes back to /scan, where VivaScoreStep saves the readings.
 import React, { useEffect, useRef, useState } from "react";
+import { VivaScoreHopScreen } from "@/components/health/VivaScoreStep";
 
 const HINTS = {
   CAMERA_ERROR: "Check that this site may use the camera and that no other app is using it.",
@@ -33,12 +34,12 @@ export default function HealthScanReturn() {
   }, [outcome]);
 
   if (outcome.success) {
-    return <main className="mx-auto max-w-lg p-6" role="status">Saving your readings…</main>;
+    return <VivaScoreHopScreen title="Scan complete" text="Taking you back to your results…" />;
   }
   const hint = outcome.errorCode ? HINTS[outcome.errorCode] : null;
   return (
     <main className="mx-auto max-w-lg p-6">
-      <h1 className="text-2xl font-semibold">Vitals scan</h1>
+      <h1 className="text-2xl font-semibold">Face scan</h1>
       <div role="alert" className="mt-4">
         <p>The scan wasn't completed. Please try again.</p>
         {hint && <p className="mt-2 text-muted-foreground">{hint}</p>}

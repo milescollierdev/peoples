@@ -1,10 +1,12 @@
 // VivaScoreStep – measures pulse and blood pressure with the VivaScore camera scan and saves them
 // onto an existing FaceScan record (backend function "vivascore", action "applyToFaceScan").
 //
-// Usage inside the Scan page, after the FaceScan record exists:
-//   <VivaScoreStep faceScanId={scan.id}
+// Usage inside the Scan page:
+//   <VivaScoreStep faceScanId={existingEmptyScan?.id}                       // optional: reuse a scan without readings
+//                  createFaceScan={async () => (await base44.entities.FaceScan.create({ vitals: {} })).id}
 //                  profile={{ ageInYears, heightInCm, weightInKg, gender }}   // any may be missing
 //                  onComplete={(vitals, results) => reloadScan()} />
+// If faceScanId is missing, createFaceScan() is called right before the scan starts.
 // It handles both halves: before the scan (form + start) and after coming back from VivaScore
 // (sessionStorage "healthScanPending" set by the /health-scan/return page).
 import React, { useCallback, useEffect, useRef, useState } from "react";
@@ -21,6 +23,23 @@ const ss = {
   set: (k, v) => { try { sessionStorage.setItem(k, v); } catch { /* ignore */ } },
   clear: () => { try { KEYS.forEach((k) => sessionStorage.removeItem(k)); } catch { /* ignore */ } },
 };
+
+export function pendingFaceScanId() {
+  return ss.get("healthScanPending") === "1" ? ss.get("healthScanFaceScanId") : null;
+}
+
+// Full-screen screen shown while the browser goes to VivaScore and while readings are saved.
+export function VivaScoreHopScreen({ title, text }) {
+  return (
+    <div className="fixed inset-0 z-50 flex flex-col items-center justify-center gap-4 bg-background p-8 text-center" role="status" aria-live="polite">
+      <div className="flex h-16 w-16 items-center justify-center rounded-full bg-primary/10">
+        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+      </div>
+      <h2 className="text-xl font-semibold">{title}</h2>
+      {text && <p className="max-w-xs text-sm text-muted-foreground">{text}</p>}
+    </div>
+  );
+}
 
 export function isVivaScorePending(faceScanId) {
   return ss.get("healthScanPending") === "1" && (!faceScanId || ss.get("healthScanFaceScanId") === faceScanId);
@@ -61,16 +80,16 @@ function validate(form) {
 
 const toWhole = (v) => (v === null || v === undefined || v === "" ? "" : String(Math.round(Number(v))));
 
-export default function VivaScoreStep({ faceScanId, profile = {}, onComplete }) {
+export default function VivaScoreStep({ faceScanId, createFaceScan, profile = {}, onComplete }) {
   const [mode] = useState(() => (isVivaScorePending(faceScanId) ? "finishing" : "start"));
   return mode === "finishing"
-    ? <Finishing faceScanId={faceScanId} onComplete={onComplete} />
-    : <StartForm faceScanId={faceScanId} profile={profile} />;
+    ? <Finishing faceScanId={faceScanId || pendingFaceScanId()} onComplete={onComplete} />
+    : <StartForm faceScanId={faceScanId} createFaceScan={createFaceScan} profile={profile} />;
 }
 
 // ---------- before the scan ----------
 
-function StartForm({ faceScanId, profile }) {
+function StartForm({ faceScanId, createFaceScan, profile }) {
   const [form, setForm] = useState({
     ageInYears: toWhole(profile.ageInYears), heightInCm: toWhole(profile.heightInCm), weightInKg: toWhole(profile.weightInKg),
     gender: profile.gender === "male" || profile.gender === "female" ? profile.gender : "",
@@ -80,6 +99,7 @@ function StartForm({ faceScanId, profile }) {
   const [availability, setAvailability] = useState(null);
   const [notice, setNotice] = useState(null);
   const [busy, setBusy] = useState(false);
+  const [leaving, setLeaving] = useState(false);
 
   useEffect(() => {
     let alive = true;
@@ -102,6 +122,19 @@ function StartForm({ faceScanId, profile }) {
     setErrors(errs);
     if (Object.keys(errs).length) return;
     setBusy(true);
+    let scanId = faceScanId;
+    if (!scanId) {
+      try {
+        scanId = createFaceScan ? await createFaceScan() : null;
+      } catch {
+        scanId = null;
+      }
+      if (!scanId) {
+        setBusy(false);
+        setNotice({ text: "We couldn't start the scan. Please try again." });
+        return;
+      }
+    }
     const body = {
       ageInYears: Number(form.ageInYears), gender: form.gender,
       heightInCm: Number(form.heightInCm), weightInKg: Number(form.weightInKg),
@@ -110,12 +143,13 @@ function StartForm({ faceScanId, profile }) {
     const r = await callVivaScore("session", { profile: body, userAgent: navigator.userAgent });
     if (r.ok && r.data.scanAllowed === true && r.data.redirectUrl) {
       ss.set("healthScanStartedAt", new Date().toISOString());
-      ss.set("healthScanFaceScanId", faceScanId);
-      window.location.assign(r.data.redirectUrl); // same tab, used once, never stored
+      ss.set("healthScanFaceScanId", scanId);
+      setLeaving(true);
+      window.location.assign(r.data.redirectUrl); // same tab, at once, used once, never stored
       return;
     }
     setBusy(false);
-    if (r.ok) setNotice({ text: r.data.message || "You can't do a vitals scan right now.", next: nextScanText(r.data) });
+    if (r.ok) setNotice({ text: r.data.message || "You can't do a face scan right now.", next: nextScanText(r.data) });
     else if (r.status === 400 && r.error?.field) setErrors({ [r.error.field]: r.error.message });
     else if (r.status === 401) base44.auth.redirectToLogin(window.location.href);
     else setNotice({ text: "We couldn't start the scan. Please try again." });
@@ -132,12 +166,16 @@ function StartForm({ faceScanId, profile }) {
     </div>
   );
 
+  if (leaving) {
+    return <VivaScoreHopScreen title="Opening your face scan…" text="Hold your phone at eye level in good, even light. You'll come straight back here when it's done." />;
+  }
+
   return (
     <form onSubmit={start} noValidate className="space-y-4">
       <div>
-        <h2 className="text-lg font-semibold">Measure your vitals</h2>
+        <h2 className="text-lg font-semibold">Facial health scan</h2>
         <p className="mt-1 text-sm text-muted-foreground">
-          A one-minute camera scan measures your pulse and blood pressure. Use good, even light, hold still and keep your face in the frame.
+          A one-minute camera scan of your face measures your pulse and blood pressure. Use good, even light, hold still and keep your face in the frame.
         </p>
       </div>
 
@@ -187,7 +225,7 @@ function StartForm({ faceScanId, profile }) {
       </div>
 
       <Button type="submit" className="w-full" disabled={busy || !!limitLine}>
-        {busy ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" />Starting…</> : "Start vitals scan"}
+        {busy ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" />Starting…</> : "Start face scan"}
       </Button>
     </form>
   );
@@ -259,7 +297,7 @@ function Finishing({ faceScanId, onComplete }) {
   return (
     <div role="status" aria-live="polite" className="space-y-3 text-sm">
       {state === "saving" && (
-        <p className="flex items-center gap-2"><Loader2 className="h-4 w-4 animate-spin" />Scan complete. Saving your pulse and blood pressure…</p>
+        <VivaScoreHopScreen title="Scan complete" text="Saving your pulse and blood pressure…" />
       )}
       {state === "slow" && (
         <>
