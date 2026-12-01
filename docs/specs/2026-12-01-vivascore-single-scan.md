@@ -32,3 +32,19 @@ What's new in them:
 - If the latest FaceScan in the open visit already has `vitals_source === "vivascore"`, show the result as now.
 - Keep membership, trial, MedicineOrder and cycle logic unchanged.
 
+## 3. Remove the identity check from the scan everywhere
+
+- A facial scan counts as **done** when its FaceScan has `vitals_source === "vivascore"`. Nothing may require `verification_status`, `same_person`, `identity_confidence` or `image_uri` any more to:
+  - complete the care path step,
+  - continue to symptoms or consult, or
+  - show the scan as done.
+- ScanResult, ScanVitals, VisitDetail and the nurse's CareRoom/intake: hide identity, photo and photo-quality items. Remove ScanComparison's photo comparison, or hide it when there's no `image_uri`.
+- Home care path: rename the step "Facial diagnostic scan — Verifies you and reads visible signs" to **"Facial health scan — Measures your pulse and blood pressure"**.
+- symptomTriage and finalizeConsultation (nurse summary, possible conditions): use `vitals` and `vivascore_results` from VivaScore. There are no photo observations or identity results any more, so don't mention them.
+
+## 4. Don't touch
+
+- The `vivascore` function, `nsfasFaceLogin` (a separate sign-in feature), and the secrets.
+- `analyzeFaceScan`: leave the function in place but unused by the Scan page.
+
+When finished, list every file you changed.
