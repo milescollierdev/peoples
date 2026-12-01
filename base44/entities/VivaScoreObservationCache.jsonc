@@ -1,0 +1,15 @@
+{
+  "name": "VivaScoreObservationCache",
+  "type": "object",
+  "description": "2-hour cache of VivaScore results. Only the vivascore backend function (service role) may read or write it.",
+  "properties": {
+    "cache_key": { "type": "string" },
+    "profile_id": { "type": "string" },
+    "environment": { "type": "string" },
+    "language": { "type": "string" },
+    "generation": { "type": "number" },
+    "fetched_at": { "type": "string", "format": "date-time" },
+    "payload": { "type": "string", "description": "JSON of { items, disclaimer }" }
+  },
+  "required": ["cache_key", "profile_id", "environment", "language", "generation", "fetched_at", "payload"]
+}

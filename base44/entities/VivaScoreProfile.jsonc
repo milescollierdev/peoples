@@ -1,0 +1,12 @@
+{
+  "name": "VivaScoreProfile",
+  "type": "object",
+  "description": "Anonymous VivaScore profileId per user and environment. Only the vivascore backend function (service role) may read or write it.",
+  "properties": {
+    "user_id": { "type": "string", "description": "Base44 user id" },
+    "environment": { "type": "string", "enum": ["uat", "production"] },
+    "profile_id": { "type": "string", "description": "Random UUID sent to VivaScore" },
+    "obs_generation": { "type": "number", "default": 0, "description": "Bumped on every results refresh (cache safety)" }
+  },
+  "required": ["user_id", "environment", "profile_id"]
+}
