@@ -37,3 +37,7 @@ Members can choose to get daily in-app reminders for a prescribed medicine and t
 3. **Profile:** a "Medicine reminders" section listing the member's reminders with on/off switches and a link to edit. Under it, a simple 7-day adherence row per medicine (taken / scheduled).
 4. **While the app is open:** if a dose becomes due, show a small toast "Time for your <medicine>", once per dose per session, with a "Mark taken" button. Use local time.
 
+## Polish
+- Use the shared card, EmptyState and ErrorState, and follow the accessibility rules from the polish pass. Every action button needs a label. Status changes are announced with `aria-live`.
+
+When done, list every file you created or changed.
