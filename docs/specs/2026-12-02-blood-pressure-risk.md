@@ -7,3 +7,19 @@ Replace `base44/functions/vivascore/entry.ts` with the attached `vivascore-entry
 
 The only change: after a scan, the FaceScan record's `vivascore_results` now keeps **every** reading VivaScore returned, including `BPRiskScore_Instant`, `HyperTentionRiskProb_Instant` and other risk scores. Before, only a few types were kept.
 
+## 2. Results display (ScanVitals / VivaScoreResults / Home latest-scan card / VisitDetail)
+- **Main tiles:** keep the Pulse tile. Replace the Blood pressure tile with this logic:
+  - if `vitals.blood_pressure_systolic` **and** `vitals.blood_pressure_diastolic` exist, show "sys/dia mmHg" as now;
+  - otherwise, if `vivascore_results` has `BPRiskScore_Instant`, show a **"Blood pressure risk"** tile with that item's `value` and its `status` badge;
+  - otherwise show "Not measured".
+- **Explanations:** add these one-line explanations to the existing explanation map, in plain words, used exactly:
+  - BPRiskScore_Instant: "Your estimated risk of high blood pressure, based on this scan."
+  - HyperTentionRiskProb_Instant: "The estimated chance of having high blood pressure."
+  - CardiovascularDiseaseRisk_Instant / CardiovascularDiseaseRiskScore_Instant: "Your estimated risk of heart and blood vessel disease."
+  - HeartAttackRisk_Instant: "Your estimated risk of a heart attack."
+  - StrokeRisk_Instant: "Your estimated risk of a stroke."
+  - DiabetesRiskProb_Instant: "The estimated chance of having diabetes."
+  - MeanArterialPressure_Instant: **don't show this item at all**. It's a blood pressure number.
+- **Ordering:** risk-score items go in a separate group under the vital-sign readings, headed **"Health risk estimates"**. Keep the existing "Wellness estimates from a camera scan. Not a medical diagnosis." line under everything.
+- **Never show** any item whose type starts with `BPSystolic`, `BPDiastolic` or `MeanArterialPressure` unless both BP numbers are present in `vitals`.
+
