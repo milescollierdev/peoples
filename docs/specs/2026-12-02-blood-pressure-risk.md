@@ -27,3 +27,12 @@ The only change: after a scan, the FaceScan record's `vivascore_results` now kee
 - Rename the "Blood pressure" tab to **"BP risk"**. It plots `BPRiskScore_Instant` when its value parses as a number. Otherwise it lists date → value as a simple table.
 - If any scans do have BP numbers in `vitals`, keep plotting them under a separate "Blood pressure" tab. Hide that tab when there's no such data.
 
+## 4. Nurse summary and Ayo context (lib/vitals.js, symptomTriage)
+- Include the BP risk score and the other risk estimates from `vivascore_results` (name, value, status) in the context, labelled as estimates.
+- Never invent BP numbers. If none are stored, write "Blood pressure numbers not measured; BP risk: …".
+- **Don't change** the nurse consult screens or `finalizeConsultation` beyond what they already read from vitals.js.
+
+## Don't touch
+`src/components/health/VivaScoreStep.jsx`, `src/pages/HealthScanReturn.jsx`, NSFAS sign-in, memberships and payments, the nurse consult flow, and medication reminders.
+
+When done, list every file you changed.
