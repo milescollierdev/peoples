@@ -24,6 +24,12 @@ const ss = {
   clear: () => { try { KEYS.forEach((k) => sessionStorage.removeItem(k)); } catch { /* ignore */ } },
 };
 
+// VivaScore's scan page can't run inside a frame (e.g. the Base44 editor preview):
+// its page then fails to reach its own API. Detect that before creating a session.
+export function isInsideFrame() {
+  try { return window.self !== window.top; } catch { return true; }
+}
+
 export function pendingFaceScanId() {
   return ss.get("healthScanPending") === "1" ? ss.get("healthScanFaceScanId") : null;
 }
@@ -117,6 +123,13 @@ function StartForm({ faceScanId, createFaceScan, profile }) {
   async function start(e) {
     e.preventDefault();
     setNotice(null);
+    if (isInsideFrame()) {
+      setNotice({
+        text: "The face scan can't run inside a preview or embedded window. Open the app in its own browser tab (or on your phone) to scan.",
+        link: window.location.href,
+      });
+      return;
+    }
     if (nextScanText(availability)) return;
     const errs = validate(form);
     setErrors(errs);
@@ -220,6 +233,11 @@ function StartForm({ faceScanId, createFaceScan, profile }) {
           <div className="rounded-md bg-muted p-3">
             <p>{notice.text}</p>
             {notice.next && <p className="mt-1">Your next scan is available from {notice.next}</p>}
+            {notice.link && (
+              <a href={notice.link} target="_blank" rel="noopener noreferrer" className="mt-2 inline-block font-medium text-primary underline">
+                Open the app in its own tab
+              </a>
+            )}
           </div>
         )}
       </div>
