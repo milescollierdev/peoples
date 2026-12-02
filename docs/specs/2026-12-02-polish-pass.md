@@ -19,3 +19,8 @@ The aim is to make the whole app feel clean and fluid. **Change presentation onl
 - Keep the current colours, fonts and brand ("Peoples"). Unify spacing (one scale), corner radius and shadows.
 - **Bottom navigation:** one tidy bar on member screens (Home, Scan, Symptoms, Pharmacy, Profile) with icons and labels. The active tab is highlighted, and it respects the phone's safe area. Hide it on sign-in/onboarding and inside the excluded screens if it doesn't already show there.
 
+## 2. Smooth transitions and loading
+- A gentle fade/slide (≤200 ms) when changing pages. Respect `prefers-reduced-motion` (no animation then).
+- Replace full-screen spinners with **skeleton placeholders** shaped like the content (cards, rows), so nothing jumps when data arrives.
+- Buttons show a small inline spinner and are disabled while their action runs. No double submits.
+
