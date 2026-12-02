@@ -30,3 +30,12 @@ Use the shared components from the polish pass: card, section heading, EmptyStat
 - Under the list, show this line in small muted text: "Wellness estimates from a camera scan. Not a medical diagnosis."
 - Never show temperature.
 
+## 3. Vitals trends (Profile)
+- Add a **"Your vitals over time"** section to Profile.
+- Use the current user's FaceScans with `vitals_source === "vivascore"`, oldest to newest, showing at most the last 12.
+- Draw a simple line chart with recharts (already available in the project; if not, plain SVG). It has a tab switcher: **Pulse** (`vitals.pulse_rate`), **Blood pressure** (two lines, systolic and diastolic), and **Breathing** (from the `RespiratoryRate_Instant` item in `vivascore_results`; parse the number from its `value`).
+- The x-axis shows the date. Each tooltip shows the date and value(s). Skip scans that have no value for the selected metric.
+- With fewer than 2 data points for a tab, show the EmptyState: "Do another scan to start seeing trends", with a button to /scan.
+- Under the chart, show "Latest: … · Previous: …" for the selected metric, so changes are readable without the chart.
+
+When done, list every file you changed and confirm the VivaScore files are untouched.
