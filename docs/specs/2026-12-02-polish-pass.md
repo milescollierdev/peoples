@@ -24,3 +24,8 @@ The aim is to make the whole app feel clean and fluid. **Change presentation onl
 - Replace full-screen spinners with **skeleton placeholders** shaped like the content (cards, rows), so nothing jumps when data arrives.
 - Buttons show a small inline spinner and are disabled while their action runs. No double submits.
 
+## 3. Friendly empty and error states
+- One shared EmptyState: an icon, a one-line explanation and one clear next-step button (for example, "No scans yet" → "Start a facial health scan").
+- One shared ErrorState: a plain-language message plus a **Try again** button that re-runs the load. Never show raw error text or stack traces to members.
+- Use these on Home, Scan results, Symptoms, Pharmacy, Profile, VisitDetail and PrescriptionDetail.
+
