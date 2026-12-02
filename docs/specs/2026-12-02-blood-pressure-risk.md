@@ -23,3 +23,7 @@ The only change: after a scan, the FaceScan record's `vivascore_results` now kee
 - **Ordering:** risk-score items go in a separate group under the vital-sign readings, headed **"Health risk estimates"**. Keep the existing "Wellness estimates from a camera scan. Not a medical diagnosis." line under everything.
 - **Never show** any item whose type starts with `BPSystolic`, `BPDiastolic` or `MeanArterialPressure` unless both BP numbers are present in `vitals`.
 
+## 3. Vitals trends (Profile)
+- Rename the "Blood pressure" tab to **"BP risk"**. It plots `BPRiskScore_Instant` when its value parses as a number. Otherwise it lists date → value as a simple table.
+- If any scans do have BP numbers in `vitals`, keep plotting them under a separate "Blood pressure" tab. Hide that tab when there's no such data.
+
