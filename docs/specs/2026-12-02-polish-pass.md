@@ -29,3 +29,11 @@ The aim is to make the whole app feel clean and fluid. **Change presentation onl
 - One shared ErrorState: a plain-language message plus a **Try again** button that re-runs the load. Never show raw error text or stack traces to members.
 - Use these on Home, Scan results, Symptoms, Pharmacy, Profile, VisitDetail and PrescriptionDetail.
 
+## 4. Accessibility
+- Tap targets of at least 44×44 px. Text contrast of at least 4.5:1 (3:1 for large text).
+- Every icon-only button gets an `aria-label`. Every input has a visible `<label>`. Errors are linked with `aria-describedby`.
+- Status/loading messages use `role="status"`/`aria-live="polite"`, and errors use `role="alert"`.
+- Visible focus rings on everything you can tab to. A logical heading order (one `h1` per page).
+- Don't rely on colour alone: status badges also carry their text.
+
+When done, list every file you changed and confirm the excluded files are untouched.
