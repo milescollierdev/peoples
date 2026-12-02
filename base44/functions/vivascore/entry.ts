@@ -572,7 +572,6 @@ function publicObservations(o: Observations): Observations {
 const PULSE_TYPES = ["HeartRate_Instant"];
 const SYSTOLIC_TYPES = ["BPSystolic_Estimate_Instant", "BPSystolic_Verified_Instant"];
 const DIASTOLIC_TYPES = ["BPDiastolic_Estimate_Instant", "BPDiastolic_Verified_Instant"];
-const EXTRA_TYPES = ["RespiratoryRate_Instant", "BloodOxygenLevelSPO2_Instant", "HeartRateVariabilitySDNN_Instant", "HeartStressIndex_Instant"];
 
 // deno-lint-ignore no-explicit-any
 async function applyToFaceScan(base44: any, cfg: Config, user: { id?: string; email?: string }, profile: ProfileRecord, language: string, faceScanId: unknown) {
@@ -602,15 +601,16 @@ async function applyToFaceScan(base44: any, cfg: Config, user: { id?: string; em
   const pulse = pick(PULSE_TYPES);
   const sys = pick(SYSTOLIC_TYPES);
   const dia = pick(DIASTOLIC_TYPES);
-  if (!pulse && !sys && !dia) return { applied: false, vitals: null, results: [] }; // not in yet: the page retries
+  if (!fresh.length) return { applied: false, vitals: null, results: [] }; // not in yet: the page retries
 
   const vitals: Record<string, number> = {};
   if (pulse) vitals.pulse_rate = Math.round(pulse.num as number);
   if (sys) vitals.blood_pressure_systolic = Math.round(sys.num as number);
   if (dia) vitals.blood_pressure_diastolic = Math.round(dia.num as number);
 
-  const wanted = new Set([...PULSE_TYPES, ...SYSTOLIC_TYPES, ...DIASTOLIC_TYPES, ...EXTRA_TYPES]);
-  const results = fresh.filter((i) => wanted.has(i.type)).map(({ type, name, value, date, status }) => ({ type, name, value, date, status }));
+  // Keep every reading VivaScore returned for this scan (incl. BP risk and other risk scores).
+  // Blood pressure numbers only appear if VivaScore has enabled them for the account.
+  const results = fresh.map(({ type, name, value, date, status }) => ({ type, name, value, date, status }));
 
   try {
     await FS.update(row.id, { vitals, vitals_source: "vivascore", vivascore_results: results, vivascore_measured_at: new Date().toISOString() });
