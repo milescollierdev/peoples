@@ -102,3 +102,21 @@ New entity `VisitRating`:
 
 When the member opens a completed visit that has no rating, show "How was your visit?": five big stars plus an optional comment, and "Thanks!" after sending. Nurses do not see individual ratings.
 
+## 6. Admin dashboard `/admin`
+
+Admin only. Data comes from a backend function `adminStats` (service role). Show cards for:
+- Visits today / this week / this month.
+- Average wait (booked or queued → live), in minutes.
+- Scans completed (VivaScore) this week.
+- Average rating and number of ratings.
+- Open data requests (link to a simple list where the admin can set the status).
+- Nurses on shift now.
+- Emergency referrals this week.
+- A small chart of visits per day for the last 14 days.
+
+Add an "Admin dashboard" link next to "Launch checklist" and "Nurse portal" on Profile (admins only).
+
+## 7. Reply with
+- the files created or changed;
+- the new switches;
+- confirmation that the three VivaScore files were not modified.
