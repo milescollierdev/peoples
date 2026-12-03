@@ -34,3 +34,8 @@ The owner wants the app to be extremely easy for anyone, including first-time sm
 - A small success toast after every save or creation outside the protected files: profile saved, reminder set, reminder turned off/on, dose marked, symptom check finished, and so on. One toast system app-wide (sonner if already present, otherwise the existing toaster).
 - Every async button: disabled with a spinner while working, so no double taps.
 
+## 6. Confirm before anything hard to undo (non-protected only)
+- Turning off a medication reminder: "Stop reminders for <medicine>?"
+- Deleting anything a member created (if such actions exist outside protected files).
+- Leaving the Symptoms chat with an unsent message typed: "Leave without sending?"
+
