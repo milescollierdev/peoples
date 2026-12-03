@@ -38,3 +38,10 @@ Actions:
 - `messages` `{ consultationId, since? }` → messages for polling.
 - `send` `{ consultationId, text }` → creates the ConsultMessage with the SAME field shape CareChat creates today (sender/role fields identical), so the member side keeps reading it unchanged. Logs `send_message`.
 
+## 3. `finalizeConsultation` changes (keep everything else identical)
+- Line 19 check: allow the consultation creator, admins, OR an active StaffMember (same rule as careDesk).
+- Lines 111 and 119: do these updates with the service role so a non-admin nurse can complete the close.
+- `issued_by`: the StaffMember `full_name` (fall back to the existing `consultation.nurse_name || 'Care team'`).
+- Make it idempotent: if the consultation is already `completed` and a Prescription/MedicineOrder for it already exists, return the existing ids and create nothing new. This fixes duplicate scripts on a double click or retry.
+- Log `finalize` in StaffAccessLog.
+
