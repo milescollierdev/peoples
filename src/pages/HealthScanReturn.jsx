@@ -24,12 +24,14 @@ export default function HealthScanReturn() {
     window.history.replaceState(null, "", window.location.pathname);
     if (outcome.success) {
       try {
-        sessionStorage.setItem("healthScanPending", "1");
-        sessionStorage.setItem("healthScanReturnedAt", new Date().toISOString());
+        // localStorage: survives a new tab or a fresh page load (see VivaScoreStep)
+        localStorage.setItem("healthScanPending", "1");
+        localStorage.setItem("healthScanReturnedAt", new Date().toISOString());
+        localStorage.setItem("healthScanStateAt", String(Date.now()));
       } catch { /* ignore */ }
       window.location.replace("/scan");
     } else {
-      try { sessionStorage.removeItem("healthScanPending"); } catch { /* ignore */ }
+      try { localStorage.removeItem("healthScanPending"); sessionStorage.removeItem("healthScanPending"); } catch { /* ignore */ }
     }
   }, [outcome]);
 

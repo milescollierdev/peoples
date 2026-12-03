@@ -8,7 +8,7 @@
 //                  onComplete={(vitals, results) => reloadScan()} />
 // If faceScanId is missing, createFaceScan() is called right before the scan starts.
 // It handles both halves: before the scan (form + start) and after coming back from VivaScore
-// (sessionStorage "healthScanPending" set by the /health-scan/return page).
+// (localStorage "healthScanPending" set by the /health-scan/return page).
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { base44 } from "@/api/base44Client";
 import { Button } from "@/components/ui/button";
@@ -18,10 +18,25 @@ const APP_LANGUAGE = "en-ZA";
 const RETRY_OFFSETS_MS = [5_000, 15_000, 30_000];
 const KEYS = ["healthScanPending", "healthScanStartedAt", "healthScanReturnedAt", "healthScanFaceScanId"];
 
+// Scan state is kept in localStorage (not per-tab sessionStorage): the return from VivaScore can
+// land in a new tab or a fresh page load, which would otherwise lose it. It expires after 2 hours.
+const MAX_AGE_MS = 2 * 60 * 60 * 1000;
 const ss = {
-  get: (k) => { try { return sessionStorage.getItem(k); } catch { return null; } },
-  set: (k, v) => { try { sessionStorage.setItem(k, v); } catch { /* ignore */ } },
-  clear: () => { try { KEYS.forEach((k) => sessionStorage.removeItem(k)); } catch { /* ignore */ } },
+  get: (k) => {
+    try {
+      const raw = localStorage.getItem(k) ?? sessionStorage.getItem(k);
+      if (raw === null) return null;
+      const stamp = localStorage.getItem("healthScanStateAt");
+      if (stamp && Date.now() - Number(stamp) > MAX_AGE_MS) { ss.clear(); return null; }
+      return raw;
+    } catch { return null; }
+  },
+  set: (k, v) => {
+    try { localStorage.setItem(k, v); localStorage.setItem("healthScanStateAt", String(Date.now())); } catch { /* ignore */ }
+  },
+  clear: () => {
+    try { [...KEYS, "healthScanStateAt"].forEach((k) => { localStorage.removeItem(k); sessionStorage.removeItem(k); }); } catch { /* ignore */ }
+  },
 };
 
 // VivaScore's scan page can't run inside a frame (e.g. the Base44 editor preview):
@@ -47,8 +62,12 @@ export function VivaScoreHopScreen({ title, text }) {
   );
 }
 
+// True when the person is back from a completed VivaScore scan that still needs saving.
+// If the stored scan-record id was lost, any faceScanId the page passes is accepted.
 export function isVivaScorePending(faceScanId) {
-  return ss.get("healthScanPending") === "1" && (!faceScanId || ss.get("healthScanFaceScanId") === faceScanId);
+  if (ss.get("healthScanPending") !== "1") return false;
+  const stored = ss.get("healthScanFaceScanId");
+  return !faceScanId || !stored || stored === faceScanId;
 }
 
 async function callVivaScore(action, payload = {}) {
