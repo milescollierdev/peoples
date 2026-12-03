@@ -36,3 +36,14 @@ It updates automatically. It always reads the newest VivaScore FaceScan, so a ne
 
 Admin-skipped scans (`vitals_source: "admin_skip"`) and older non-VivaScore scans have no score and are ignored.
 
+## 3. Rename the app from "HealthVerify" to "Peoples" everywhere in code
+- `index.html` `<title>`, meta tags, any manifest/PWA name and short_name, the favicon title.
+- Every user-facing string, email subject/body and sender display text written in code that says "HealthVerify" or "Health Verify" becomes "Peoples".
+- Search the whole codebase (src, base44/functions, base44/shared, locales) and list every place you changed.
+- Keep entity names, function names, routes and URLs exactly as they are.
+- If the email sender name ("HealthVerify App") or the app's own name can only be changed in the dashboard, tell me where, and I'll do it.
+
+## 4. Reply with
+- the files changed;
+- the list of renamed spots;
+- confirmation that the three VivaScore files were not modified.
