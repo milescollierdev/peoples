@@ -57,3 +57,18 @@ Profile gets a "My data" section:
   - Do NOT auto-delete anything; an admin handles it.
   - Prescriptions may legally need to be kept, so mention that some medical records may be kept as required by law.
 
+## 4. Emergency help, everywhere it matters
+New component `EmergencyButton`, a red outline "Emergency?" button. Tapping it opens a sheet with:
+- "If this is an emergency, don't wait for a nurse."
+- Big buttons: "Call ambulance — 10177" (`tel:10177`) and "Call from a cellphone — 112" (`tel:112`).
+- "Signs of an emergency" (short list): chest pain, trouble breathing, signs of stroke (face drooping, arm weakness, slurred speech), severe bleeding, unconsciousness, thoughts of harming yourself.
+- "Thoughts of suicide? SADAG 24-hour helpline: 0800 567 567" (`tel:0800567567`).
+
+Show it on:
+- the Symptoms flow (top right);
+- the consult waiting screen and the member's consultation screen;
+- visit detail;
+- scan results when BP risk is in the high band or the pulse is outside 40–130.
+
+In the nurse room, add a small "Emergency script" panel the nurse can open, with the same numbers and a "Mark visit as emergency referral" button. That button sets `consultation.emergency_referral = true` (add the field) and records the time.
+
