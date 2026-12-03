@@ -25,3 +25,26 @@ Member side:
   - update the tab title.
 - On Home, show a "Your visit starts in X minutes" card from 30 minutes before a booked visit.
 
+## 2. Nurse shifts and availability
+
+New entity `StaffShift`:
+- Fields: `staff_id`, `staff_email`, `starts_at`, `ends_at`, `note`.
+- RLS: admin full; no client access for others. Nurses go through careDesk actions `myShifts`, `addShift`, `removeShift` (own shifts only, future only).
+
+Nurse portal page `/nurse/shifts`:
+- A simple week view with "Add shift" (date, start, end).
+- Admins see all nurses' shifts and can add or remove them for any nurse.
+
+Public function `availability`, for signed-in members:
+- Returns open 30-minute booking slots for the next 7 days.
+- A slot is open if a shift covers it and the number of booked consultations in that slot is below the number of nurses on shift.
+- Return only times, never nurse names or emails.
+
+Booking:
+- New switch `booking_uses_shifts`.
+  - Label: "Booking only shows times when a nurse is on shift".
+  - Default OFF, so booking works exactly as today until shifts are entered.
+- When ON, Consult.jsx shows only open slots from `availability`. If none are open, it says "No nurses are on duty in the next 7 days. Please check back later." plus the Emergency button.
+- Also when ON, at booking set `nurse_name` to "Your nurse" instead of a random name from the hardcoded NURSES list.
+- Separately, ALWAYS stop assigning random fake nurse names: `nurse_name` should be "Your nurse" until a real nurse starts the call (careDesk.start already sets the real name). Members must never see a made-up nurse name.
+
