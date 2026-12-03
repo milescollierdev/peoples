@@ -72,3 +72,13 @@ Show it on:
 
 In the nurse room, add a small "Emergency script" panel the nurse can open, with the same numbers and a "Mark visit as emergency referral" button. That button sets `consultation.emergency_referral = true` (add the field) and records the time.
 
+## 5. Nurse prescribing permission
+- Add `may_prescribe` (boolean) to StaffMember. Existing nurses get `true` so today's behaviour is unchanged.
+- On the roster page, show it as a toggle with the help text: "Only switch this on for nurses who are legally authorised to prescribe (e.g. Section 56 authorised prescribers). Check with SANC."
+- In `finalizeConsultation`, if the caller is a nurse with `may_prescribe === false` and the close-out includes a prescription or medicine order, refuse with "This nurse isn't authorised to prescribe. Please refer the member instead." Admins are not affected. Keep the function idempotent.
+- In the nurse room UI, hide/disable the prescribe part for those nurses and show that message.
+
+## 6. Reply with
+- the files created or changed;
+- confirmation that the three VivaScore files were not modified;
+- anything you could not do.
