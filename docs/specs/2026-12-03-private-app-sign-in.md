@@ -22,3 +22,8 @@ Most likely AuthContext / `App.jsx` calls `navigateToLogin()` / `redirectToLogin
 - Keep Google sign-in on the Member side via `loginWithProvider`, if it works while Private.
 - Registration stays as it is: invite-only while Private. Hide the "Need an account? Sign up" link while the app is Private, and show "Peoples is invite-only for now" instead.
 
+## 4. Demo-friendly when someone is already signed in
+- If someone who is already signed in opens `/login`, don't silently redirect them. Show a small card: "You're signed in as Miles Collier (miles@…)", with two buttons: "Continue to the app" and "Sign out and use a different account".
+- On the Nurse side the second button reads "Sign out and sign in with a Nurse ID". It signs out WITHOUT bouncing to the Base44 page: use `base44.auth.logout()` with redirect to our `/login?as=nurse`, or clear the session locally and stay on our page.
+- Add a link "Nurse sign-in" on Profile (admins only) that goes to `/login?as=nurse`, so the owner can reach it in one tap for demos.
+
