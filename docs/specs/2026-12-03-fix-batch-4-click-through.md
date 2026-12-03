@@ -14,3 +14,6 @@ With VivaScore data it shows **"Blood pressure 0/0 mmHg – BELOW RANGE"**, buil
 - The "FACIAL HEALTH SCAN" summary card renders empty when `scan.summary` is blank (always the case now). Don't render it when the summary is empty.
 - Keep only **one** disclaimer line under the results. Remove the duplicate paragraph "Your pulse and other readings were measured by the VivaScore camera scan…" or merge it into the existing one.
 
+## 3. Scan result: the right next button
+- "Continue to symptom check" must only show when the symptom step isn't done yet. Otherwise show the button from the "Your next step" logic (same label and target as the Home card).
+
