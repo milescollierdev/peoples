@@ -10,3 +10,9 @@ Same ground rules: never edit the three VivaScore files, and keep member sign-in
 - A failed attempt must leave the current session exactly as it was: same messages, rate limit and logging as today.
 - Test that `loginViaEmailPassword` while already signed in really swaps the session (`auth.me()` returns the new user afterwards). If it doesn't, log out first, but only after the Nurse ID lookup has succeeded and only right before the password sign-in. Tell me which way works.
 
+## 2. Easy ways to reach it while Private
+- **Profile** (everyone, at the bottom near Sign out): a link "Are you a nurse? Sign in with your Nurse ID" → `/login?as=nurse`.
+- **First onboarding slide:** a small link "I'm a nurse" → `/login?as=nurse`.
+- **NurseLayout header:** next to Sign out, add "Switch account" → `/login`.
+- **NurseGate "not staff" screen:** the "Sign in as a nurse" button → `/login?as=nurse`. It must not sign the person out.
+
