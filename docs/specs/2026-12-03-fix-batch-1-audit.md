@@ -57,3 +57,14 @@ Replace `src/components/health/VivaScoreStep.jsx` with the attached `VivaScoreSt
   - show inline errors.
 - **#42** DeliveryTimeline: hide missing fields instead of printing "undefined" or empty labels.
 
+## Profile
+- **#43**
+  - **ID number:** must be exactly 13 digits and pass the South African ID checksum (Luhn), with the error "Check your ID number – it should be 13 digits".
+  - **Phone:** a South African mobile, 10 digits starting with 0 or +27; normalise to +27.
+  - **Address:** required when saving delivery details.
+  - Wrap the save in try/catch, with an inline error and a "Saved" confirmation toast.
+- **#44** Scan history: show pulse and BP risk only.
+- **#45** Sign out asks "Sign out of Peoples?" with Cancel / Sign out.
+- **#46** If `full_name` is empty, show the email's first part, and initials from that.
+- **#47** Covered by #43.
+
