@@ -49,3 +49,8 @@ The owner wants the app to be extremely easy for anyone, including first-time sm
 - Dates: "Today, 10:30", "Yesterday, 18:05", otherwise "3 Dec, 10:30", in the member's local time.
 - Numbers: at most 1 decimal place. Hide units when the value is missing.
 
+## 8. Safe defaults
+- Every page outside the protected files that loads data must show a skeleton while loading, and an ErrorState with **Try again** plus **Back to home** on failure. No endless spinners, no blank pages.
+- Add an app-wide React error boundary around the routed pages. On a crash, show "Something went wrong" with **Reload** and **Back to home**, and log only `error.message` to the console.
+
+When done, list every file you created or changed by section number, and confirm that no protected or VivaScore file was changed.
