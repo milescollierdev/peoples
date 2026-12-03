@@ -29,3 +29,8 @@ With VivaScore data it shows **"Blood pressure 0/0 mmHg – BELOW RANGE"**, buil
   - text "Tell the nurse straight away: <flag>";
   - for urgency `urgent`, add "If you feel much worse – for example you can't keep any fluids down, have trouble breathing or chest pain – call 10177 or go to your nearest emergency unit."
 
+## 6. Pharmacy timeline
+- Steps that **haven't happened yet** must not show a time as if done. Show "Expected around 12:00" in muted text, or nothing if there's no estimate.
+- Done steps keep "Today, 10:45".
+- "Delivery address to be confirmed" becomes a link: "Add your delivery address" → `/profile`, scrolling to and highlighting the address field.
+
