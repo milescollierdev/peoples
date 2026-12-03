@@ -77,3 +77,19 @@ Booking:
 - The member sees "Download sick note" on VisitDetail, as a printable certificate page with the verification code.
 - Public route `/verify/:code` shows only: valid/not valid, issue date, dates covered and the nurse's name. Never the reason or any health details.
 
+## 4. Referrals
+
+In the nurse room, add "Refer to doctor or clinic", with:
+- a type (GP, clinic, hospital/emergency, specialist, other);
+- urgency (today, within a week, routine);
+- a reason;
+- optional facility name.
+
+Save these on the consultation as `referral` (an object) via careDesk.
+
+Member side:
+- VisitDetail shows a referral card: "Your nurse recommends you see a <type> <urgency>".
+- Show the reason, plus a "Find a clinic near me" button that opens `https://www.google.com/maps/search/clinic+near+me` (or "hospital near me" / "doctor near me" to match the type) in a new tab.
+- Also show "Download visit summary" so they can take it with them.
+- Include the referral in the visit summary.
+
