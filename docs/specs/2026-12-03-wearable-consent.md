@@ -24,3 +24,8 @@ It's optional: Continue still works without it.
 - Turning it ON records acceptance.
 - Turning it OFF asks first: "Stop using wearable data? We'll stop collecting it from now on. Data already collected stays in your record unless you ask us to delete it." Then it records the withdrawal.
 
+## 3. For later integrations
+- Add a helper `hasWearableConsent(userId)` in `src/lib/consent.js`, and a server version in `base44/shared/` (service role). Both read the latest `wearable_data` row.
+- Any future wearable sync must call the server version and refuse if it returns false.
+- `careDesk.room` returns `wearable_consent: true/false` for the member. The nurse intake shows a small chip, "Wearable data: allowed" or "Wearable data: not allowed", with no other detail.
+
