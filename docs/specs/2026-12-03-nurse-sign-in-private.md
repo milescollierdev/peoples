@@ -24,3 +24,10 @@ On the nurse side of `/login`, admins see a tiny grey hint (admins only): "Demo:
 - which sign-in method worked for switching (section 1);
 - confirmation that the three VivaScore files were not modified.
 
+## 5. Emails come from a no-reply address, and say so
+
+The owner doesn't want people replying to emails.
+- In `base44/shared/emailLayout.ts`, add a clear line to EVERY email's footer, in the HTML and plain-text versions: "This email was sent from a no-reply address. Please don't reply — replies aren't read. Need help? Open Peoples and tap Help." Make "Open Peoples" a link to the app.
+- Add the same line to the four platform templates in `base44/emails/` (PasswordReset, EmailVerification, UserInvite, AccessApproved).
+- If the send call supports a sender name or reply-to option, set the sender display name to "Peoples (no-reply)". Never set a reply-to to a person's inbox. Tell me what the platform allows.
+- Today's sending address is no-reply@notifications.base44.com. Once the custom domain is connected, the owner will change it under Domains → Sending address to no-reply@peopleshealth.app. Don't change any setting for that now.
