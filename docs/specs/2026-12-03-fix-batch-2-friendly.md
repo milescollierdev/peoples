@@ -27,3 +27,6 @@ The owner wants the app to be extremely easy for anyone, including first-time sm
   - **never** call getUserMedia here.
 - **Offline check:** if `navigator.onLine` is false, disable Continue and show "You're offline – connect to the internet to scan".
 
+## 4. Offline banner (whole app)
+- A slim banner at the top: "You're offline. Some things won't load until you reconnect." It appears and disappears automatically with the online/offline events. It's announced politely (`aria-live`).
+
