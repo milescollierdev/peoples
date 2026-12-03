@@ -17,3 +17,8 @@ With VivaScore data it shows **"Blood pressure 0/0 mmHg – BELOW RANGE"**, buil
 ## 3. Scan result: the right next button
 - "Continue to symptom check" must only show when the symptom step isn't done yet. Otherwise show the button from the "Your next step" logic (same label and target as the Home card).
 
+## 4. Consent screen promise
+- The consent text says "You can withdraw consent and delete your record from your profile at any time."
+- If Profile has **no** working "delete my record" action, change the sentence to "You can withdraw consent at any time – ask the clinic team to delete your record." (use SUPPORT_CONTACT).
+- **Don't** build a deletion feature. Report which case applied.
+
