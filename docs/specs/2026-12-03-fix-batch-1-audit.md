@@ -24,3 +24,13 @@ Replace `src/components/health/VivaScoreStep.jsx` with the attached `VivaScoreSt
 - **#11** Derive the free-steps count including `trial.consult_used`. **Read-only display change**: don't change trial logic.
 - **#41** TodayMedicine: show a skeleton while loading instead of returning null.
 
+## Scan
+- **#12** Admin "Skip facial scan" must **not** write made-up readings:
+  - create the record with `vitals: {}`, `vitals_source: "admin_skip"` and `vivascore_results: []`;
+  - let `admin_skip` count as **done** for the care path and unlocking Symptoms, exactly where `vivascore` counts today;
+  - everywhere readings are shown or used (ScanVitals, VivaScoreResults, VitalsTrends, Home, Profile history, VisitDetail, lib/vitals.js for Ayo and the nurse context), treat `admin_skip` as **"Scan skipped (admin)"**, with no numbers, and exclude it from trends;
+  - the button stays admin-only, as now.
+- **#13** finishVitals: reload the FaceScan by the id that was just completed (the one VivaScoreStep worked on), not "latest".
+- **#14** Load-failure screen: add a secondary "Back to home" link.
+- **#15** Consent copy: "A one-minute camera scan of your face. You'll see your results straight after."
+
