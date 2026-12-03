@@ -39,3 +39,16 @@ Rename every user-facing "Staff ID" to **"Nurse ID"**:
 
 Keep the `PN-XXXX` format and all field/function names in code (`staff_id` etc.) as they are, so nothing breaks.
 
+## 3. Demo Nurse ID for the owner (admin)
+
+The owner wants a Nurse ID to demonstrate the nurse portal with.
+- Add a StaffMember roster row for the owner's existing account (the admin account used in this editor, miles@eishcare.com):
+  - the next free Nurse ID;
+  - `full_name` from his user record;
+  - title "Administrator (demo)";
+  - active true;
+  - `may_prescribe` false.
+- Do NOT send an invite email and do NOT create a new user. His account already exists.
+- Do NOT set, change or reset any password. He signs in with his Nurse ID and his own existing Peoples password.
+- Tell me the Nurse ID it got, and whether his account has a password set or only uses Google sign-in, if the platform lets you see that. If it's Google-only, say so; he can set a password with Forgot password.
+
