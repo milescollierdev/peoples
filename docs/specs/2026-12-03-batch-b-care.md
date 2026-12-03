@@ -48,3 +48,32 @@ Booking:
 - Also when ON, at booking set `nurse_name` to "Your nurse" instead of a random name from the hardcoded NURSES list.
 - Separately, ALWAYS stop assigning random fake nurse names: `nurse_name` should be "Your nurse" until a real nurse starts the call (careDesk.start already sets the real name). Members must never see a made-up nurse name.
 
+## 3. Visit summary and sick note
+
+**Visit summary:**
+- On VisitDetail (member) and in the nurse room (after the visit is completed), add a "Download visit summary" button.
+- It opens a clean printable page `/visit/:id/summary` that calls `window.print()`, with a "Save as PDF" hint. It shows:
+  - Peoples logo, member name, date and time, nurse name and title;
+  - reason for visit (symptom summary);
+  - scan readings (pulse, BP risk band, other VivaScore items, labelled as estimates);
+  - nurse's notes / advice;
+  - prescription items if any;
+  - referral if any;
+  - "This summary is not a medical certificate" (unless a sick note was issued).
+- Members can only open their own visits; nurses can open any visit through careDesk.
+
+**Sick note:**
+- New switch `nurse_sick_notes`.
+  - Label: "Nurses can issue sick notes".
+  - Description: "Only turn on once you've confirmed your nurses may issue certificates of illness."
+  - Default OFF.
+- When ON, the nurse room has "Issue sick note" with:
+  - from/to dates (maximum 3 days);
+  - a short reason;
+  - a "fit to return" date.
+- New entity `SickNote`:
+  - Fields: `consultation_id`, `member_id`, `issued_by_staff_id`, `issued_by_name`, `issued_by_title`, `from_date`, `to_date`, `reason`, `verification_code` (random 8 characters), `issued_at`.
+  - RLS: the member reads their own; admin reads all; created only via careDesk.
+- The member sees "Download sick note" on VisitDetail, as a printable certificate page with the verification code.
+- Public route `/verify/:code` shows only: valid/not valid, issue date, dates covered and the nurse's name. Never the reason or any health details.
+
