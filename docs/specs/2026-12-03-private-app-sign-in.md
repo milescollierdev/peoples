@@ -16,3 +16,9 @@ Most likely AuthContext / `App.jsx` calls `navigateToLogin()` / `redirectToLogin
 - For every OTHER route, a signed-out visitor goes to OUR `/login?returnTo=…`, not the Base44 hosted page. If our page can't work for some reason, fall back to today's behaviour.
 - Don't open anything else up. RLS, entity rules and the Private visibility setting stay exactly as they are. Members' data must still need a signed-in account.
 
+## 3. Make sure sign-in actually works on a Private app
+- Check that `base44.auth.loginViaEmailPassword` works from our page for an existing, invited user while the app is Private. If the platform blocks it, report exactly what error comes back, and keep the hosted page as the fallback for that case.
+- The Nurse side: the `staffLookup` function must be callable without being signed in. Confirm it is, then sign in with the email and password.
+- Keep Google sign-in on the Member side via `loginWithProvider`, if it works while Private.
+- Registration stays as it is: invite-only while Private. Hide the "Need an account? Sign up" link while the app is Private, and show "Peoples is invite-only for now" instead.
+
