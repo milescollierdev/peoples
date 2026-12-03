@@ -45,3 +45,20 @@ Actions:
 - Make it idempotent: if the consultation is already `completed` and a Prescription/MedicineOrder for it already exists, return the existing ids and create nothing new. This fixes duplicate scripts on a double click or retry.
 - Log `finalize` in StaffAccessLog.
 
+## 4. Staff ID sign-in
+
+New public page `/nurse/login` (`src/pages/nurse/NurseLogin.jsx`), outside ProtectedRoute and outside AppLayout:
+- Peoples logo, heading "Nurse portal", subline "Sign in with your Staff ID".
+- Field "Staff ID" (placeholder `PN-XXXX`; trim, upper-case as they type, accept `PN-XXXX` / `PN-XXXX` and normalise to `PN-XXXX`).
+- Field "Password" with a show/hide toggle.
+- Big "Sign in" button with a loading state. Pressing Enter submits.
+- "Forgot password?" links to the existing `/forgot-password`.
+- Small link at the bottom: "Not a nurse? Go to the Peoples app" → `/`.
+- One friendly error for any failure: "That Staff ID and password don't match. Check them and try again." If the account is inactive: "This Staff ID is switched off. Please contact your Peoples administrator." Keep the existing "verify your email" handling the same way Login.jsx does.
+- If already signed in as staff, go straight to `/nurse`.
+
+How the sign-in works — preferred order, use the first one that works on this platform and tell me which you used:
+- **A (preferred):** a public function `staffSignIn` `{ staffId, password }`. It looks up the active StaffMember by `staff_id` with the service role, then signs in with that email and password server-side, and returns only the access token. The page stores it with `base44.auth.setToken(token, true)` and does a full page load to `/nurse`. The email is never sent to the browser unless the password was right.
+- **B (fallback if server-side sign-in isn't possible):** a public function `staffLookup` `{ staffId }` returns `{ email }` only for an active StaffMember, otherwise the same generic error. The page then calls `base44.auth.loginViaEmailPassword(email, password)` exactly as Login.jsx does.
+- Either way, rate-limit by Staff ID: after 5 failed attempts in 15 minutes return "Too many attempts. Wait 15 minutes and try again." Count them using StaffAccessLog `sign_in_failed` rows. Log `sign_in` on success and set `last_sign_in_at`.
+
