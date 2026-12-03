@@ -24,10 +24,10 @@ const MAX_AGE_MS = 2 * 60 * 60 * 1000;
 const ss = {
   get: (k) => {
     try {
-      const raw = localStorage.getItem(k) ?? sessionStorage.getItem(k);
+      const raw = localStorage.getItem(k);
       if (raw === null) return null;
-      const stamp = localStorage.getItem("healthScanStateAt");
-      if (stamp && Date.now() - Number(stamp) > MAX_AGE_MS) { ss.clear(); return null; }
+      const stamp = Number(localStorage.getItem("healthScanStateAt"));
+      if (!stamp || Date.now() - stamp > MAX_AGE_MS) { ss.clear(); return null; } // no stamp = stale
       return raw;
     } catch { return null; }
   },
