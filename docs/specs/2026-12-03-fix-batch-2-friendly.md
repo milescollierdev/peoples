@@ -16,3 +16,14 @@ The owner wants the app to be extremely easy for anyone, including first-time sm
   - **Pharmacy:** "When will my medicine arrive?", "How do reminders work?"
 - Each sheet ends with "Still stuck? Contact support". Use a `SUPPORT_CONTACT` constant in one place (`src/lib/support.js`), defaulting to a mailto link to the app owner's email if one is configured, otherwise the text "Ask the clinic team". Don't invent a phone number.
 
+## 3. Before the scan: check the phone can do it (in ScanPrep, not VivaScoreStep)
+- **In-app browser check:** detect in-app browsers, where the camera scan often fails or loses the sign-in (user agent contains FBAN, FBAV, Instagram, Line/, WhatsApp, Snapchat, TikTok, or `; wv)` on Android). Also detect a home-screen app (`window.matchMedia('(display-mode: standalone)').matches` or `navigator.standalone`). When detected, show a friendly yellow notice at the top of the prep screen:
+  - Text: "For the scan to work, open Peoples in Safari or Chrome."
+  - A **Copy link** button that copies the current site URL and confirms "Link copied – paste it into Safari or Chrome".
+  - Members can still continue at their own risk.
+- **Camera check:**
+  - if `navigator.mediaDevices` is missing, show "This browser can't use the camera. Please open Peoples in Safari or Chrome.";
+  - if `navigator.permissions?.query({ name: 'camera' })` reports `denied`, show short, phone-specific steps to allow the camera for this site (iPhone: Settings › Safari › Camera; Android Chrome: tap the lock icon › Permissions › Camera);
+  - **never** call getUserMedia here.
+- **Offline check:** if `navigator.onLine` is false, disable Continue and show "You're offline – connect to the internet to scan".
+
