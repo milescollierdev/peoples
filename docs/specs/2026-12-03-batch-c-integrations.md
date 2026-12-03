@@ -19,3 +19,26 @@ Add one admin page `/admin/integrations` with a card for each provider. Each car
 
 Link it from the Admin dashboard and the Launch checklist.
 
+## 1. Two-way video — Daily.co
+
+Secrets: `DAILY_API_KEY` and `DAILY_DOMAIN` (the subdomain, e.g. `peoples`).
+
+Function `videoRoom` (careDesk-style checks):
+- Allowed callers: the member who owns the consultation, or active staff/admin.
+- For a consultation, create or reuse a private Daily room named after the consultation id:
+  - `POST https://api.daily.co/v1/rooms` with `privacy: "private"`;
+  - `exp` = 2 hours after the scheduled time;
+  - `enable_chat: false`, because we already have chat;
+  - `max_participants: 3`.
+- Return a short-lived meeting token (`POST https://api.daily.co/v1/meeting-tokens`) for that room and that user only:
+  - `user_name` = first name, or "Nurse <name>" for staff;
+  - expires in 2 hours.
+- Store only the room name on the consultation, never tokens.
+
+VideoStage (member consult room and NurseRoom):
+- If `videoRoom` says video is configured, embed the call using Daily Prebuilt (the iframe `https://<DAILY_DOMAIN>.daily.co/<room>?t=<token>`, or `@daily-co/daily-js` `createFrame`) with `allow="camera; microphone; autoplay; display-capture"`.
+- Show clear "Allow camera and microphone" help if permission is denied.
+- Offer a "Poor connection? Switch to audio only" button.
+- If video isn't configured, keep today's VideoStage exactly as it is.
+- Nurse closing the visit ends the room: `DELETE /v1/rooms/<name>`.
+
