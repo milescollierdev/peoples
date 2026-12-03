@@ -46,3 +46,14 @@ New component `ConsentGate`:
 - Put a visible note at the top of both pages, shown to admins only: "Draft — have this reviewed by a POPIA/legal adviser before launch."
 - Add links to both pages in Profile and at the bottom of Login/Register.
 
+## 3. My data: export and deletion requests
+New entity `DataRequest`:
+- Fields: `user_id`, `user_email`, `type` (`export`, `delete`), `status` (`open`, `in_progress`, `done`, `rejected`), `note`, `handled_by`, `handled_at`.
+- RLS: owner create and read their own; admin read/update.
+
+Profile gets a "My data" section:
+- **"Download my data":** a backend function that gathers the member's own Profile/User fields, FaceScans, SymptomSessions, Consultations, Prescriptions, MedicineOrders, MedicationReminders and ConsentRecords into one JSON file and downloads it. It also logs an `export` DataRequest as `done`.
+- **"Delete my account and data":** a ConfirmDialog that explains what happens and asks them to type DELETE. It creates a `delete` DataRequest with status `open` and shows "We've received your request. We'll confirm by email within 30 days."
+  - Do NOT auto-delete anything; an admin handles it.
+  - Prescriptions may legally need to be kept, so mention that some medical records may be kept as required by law.
+
