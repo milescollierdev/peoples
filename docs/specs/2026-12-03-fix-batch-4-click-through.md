@@ -41,3 +41,8 @@ With VivaScore data it shows **"Blood pressure 0/0 mmHg – BELOW RANGE"**, buil
   - the "Blood pressure" tab must only appear when at least two such scans have **both** BP numbers in `vitals`, otherwise hide it;
   - the "BP risk" and "Breathing" tabs follow the same at-least-two-points rule (empty state otherwise).
 
+## 8. BMI shown twice with different numbers
+- Profile's Body & BMI card uses profile height and weight (BMI 19.8). VivaScore's "Body Mass Index"/"BMI Estimate" results come from the height and weight typed into the scan form (they showed 28).
+- In VivaScoreResults, show those two BMI items under the label "BMI from this scan", with the explanation "Based on the height and weight entered for this scan."
+- On the Scan page, before VivaScoreStep, show a one-line reminder: "Check your height and weight are right – they affect your results." Use the profile values. **Don't** change VivaScoreStep.jsx itself.
+
