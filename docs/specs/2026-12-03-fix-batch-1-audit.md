@@ -41,3 +41,19 @@ Replace `src/components/health/VivaScoreStep.jsx` with the attached `VivaScoreSt
 - **#20** `primary_symptom`: take it from Ayo's summary when available, not from the first chat line.
 - **#21** Before creating a SymptomSession, reuse an open (unfinished) one for this member and cycle. Guard against double creation with an in-flight flag.
 
+## Prescription and reminders
+- **#34** PrescriptionDetail: back button to `/pharmacy`.
+- **#35** Treat `active` as on unless it is explicitly `false`. Saving the sheet keeps the current `active` value. Only the on/off switch changes it.
+- **#36** Allow one reminder per **medicine** on a prescription. If the script has several items, the sheet first asks which medicine.
+- **#37** TodayMedicine mark/undo:
+  - add try/catch;
+  - on failure, restore the previous state and show "Couldn't save – try again".
+- **#38** One dose log per `(reminder_id, scheduled_for)`. Before creating, check for an existing log, so the toast and the card can't double-log. Fix adherence to count unique slots.
+- **#39** DueDoseWatcher: a dismissed nudge may show again after 15 minutes if the dose is still not logged. Keep at most one toast visible at a time.
+- **#40** ReminderSheet:
+  - remove duplicate times;
+  - the start date can't be before today;
+  - the end date must be on or after the start date;
+  - show inline errors.
+- **#42** DeliveryTimeline: hide missing fields instead of printing "undefined" or empty labels.
+
