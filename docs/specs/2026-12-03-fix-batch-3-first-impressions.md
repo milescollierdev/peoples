@@ -30,3 +30,8 @@ Same rules as before:
 - If the member is missing any of: ID number, mobile number, or delivery address, show a small card under "Your next step": "Finish your profile so we can deliver your medicine", with a **Finish profile** button to `/profile`. The card scrolls to and highlights the first missing field.
 - Hide it once all three are filled. **Never** block anything with it.
 
+## 5. Friendly session expiry
+- If any non-protected page gets a 401 or 403 from the SDK during use, show a toast "You've been signed out. Please sign in again." and send the member to `/login`. Return them to the page they were on after sign-in, if the login flow supports a return URL.
+- **No** loops: do this at most once per page load.
+
+When done, list the files by section and confirm that no protected or VivaScore file changed.
