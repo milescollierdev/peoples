@@ -23,3 +23,18 @@ The owner wants nurses to have their own login (Staff ID + password) and their o
 - `staff_id`, `staff_email`, `action` (e.g. `open_room`, `start`, `finalize`, `send_message`, `sign_in`, `sign_in_failed`), `consultation_id` (optional), `at` (date-time)
 - RLS: read admin only, no client create/update/delete (written only by the service role in functions).
 
+## 2. Backend function `careDesk` (single entry point for nurses)
+
+At the top of every action that is not public:
+1. `const user = await base44.auth.me()`. No user means 401.
+2. Load the active `StaffMember` whose `email` equals `user.email` (lower-case compare) through the service role. Allow if that record exists and `active === true`, OR if `user.role === 'admin'`. Otherwise return 403 `{ error: "not_staff" }`.
+3. Use `base44.asServiceRole` for all reads/writes below.
+
+Actions:
+- `whoami` → `{ isStaff, isAdmin, staff: { staff_id, full_name, title } | null }`. Never return 403 for this one — a member just gets `isStaff:false`.
+- `queue` → what CareTeam.jsx shows today (waiting / live / recent consultations), each with the member's display name and the fields the queue card already uses. Replaces CareTeam's direct entity reads and `User.list()`.
+- `room` `{ consultationId }` → the consultation, its SymptomSession, its FaceScan (including `vitals`, `vitals_source`, `vivascore_results`, `vivascore_measured_at`), the member fields MemberBodyCard / IntakePanel currently read from the User record (only those fields, never the whole user object), and the ConsultMessages for that consultation. Logs `open_room`.
+- `start` `{ consultationId }` → does exactly what CareRoom start() does today (status `live`, room fields), but sets `nurse_name` to the StaffMember `full_name` (admins: their `full_name`) and `nurse_title` to the StaffMember `title`. Logs `start`.
+- `messages` `{ consultationId, since? }` → messages for polling.
+- `send` `{ consultationId, text }` → creates the ConsultMessage with the SAME field shape CareChat creates today (sender/role fields identical), so the member side keeps reading it unchanged. Logs `send_message`.
+
