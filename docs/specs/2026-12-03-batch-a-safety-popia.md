@@ -33,3 +33,16 @@ New component `ConsentGate`:
 - Button "Continue" (disabled until the required boxes are ticked).
 - Save one ConsentRecord per box with the current version. If the version changes later, ask again.
 
+## 2. Privacy policy and Terms pages
+- Public routes `/privacy` and `/terms`, outside ProtectedRoute, using the app's normal styling.
+- Write sensible draft content for a South African telehealth service. Cover:
+  - POPIA, including special personal information (health) and the purposes it is used for;
+  - who sees the data (nurses, the pharmacy for orders, VivaScore for scan processing, hosting);
+  - how long it is kept;
+  - the member's rights (access, correction, deletion, objection);
+  - how to complain to the Information Regulator;
+  - for Terms: not for emergencies, nurse consults are not a substitute for emergency care, no guarantee of diagnosis, payments and cancellations.
+- Use placeholders in square brackets where the owner must fill in details: `[Company legal name]`, `[Registration number]`, `[Information Officer name and email]`, `[Physical address]`.
+- Put a visible note at the top of both pages, shown to admins only: "Draft — have this reviewed by a POPIA/legal adviser before launch."
+- Add links to both pages in Profile and at the bottom of Login/Register.
+
