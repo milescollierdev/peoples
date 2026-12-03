@@ -5,3 +5,27 @@ The ground rules are unchanged:
 - Keep the Peoples style.
 - Keep all of today's member sign-in methods working exactly as they do now (email/password, Google, NSFAS facial sign-in, verify-email code, forgot password).
 
+## 1. One sign-in page with a Member / Nurse choice
+
+Whenever the app asks someone to sign in (`/login`, ProtectedRoute redirects, session expiry, the onboarding "Get started"/sign-in buttons), they land on the same page.
+
+At the top of that page:
+- the Peoples logo, then a large two-option switch: **"I'm a member"** | **"I'm a nurse"**;
+- "I'm a member" is selected by default;
+- remember the last choice in localStorage (wrapped in try/catch);
+- `?as=nurse` preselects Nurse.
+
+**Member:** exactly today's Login.jsx content and behaviour (all methods, returnTo, errors, links to Register / Forgot password / Privacy / Terms).
+
+**Nurse:**
+- the Nurse ID + password form that today lives on `/nurse/login`;
+- the same staffLookup logic, rate limit, messages and Forgot-password link;
+- after sign-in, go to `/nurse`.
+
+Move the logic into a shared component so there is one copy.
+
+Other changes:
+- `/nurse/login` stays as a route but simply redirects to `/login?as=nurse`. The NurseGate "not signed in" redirect goes to `/login?as=nurse&returnTo=…`.
+- Register stays member-only. On the Nurse side, show the line: "Nurses don't sign up here — your administrator gives you a Nurse ID."
+- After a member signs in they go to their returnTo, as today. If a roster nurse (not an admin) signs in on the Member side, AppLayout already sends them to `/nurse`. Keep that.
+
