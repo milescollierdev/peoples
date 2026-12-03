@@ -29,3 +29,14 @@ It's optional: Continue still works without it.
 - Any future wearable sync must call the server version and refuse if it returns false.
 - `careDesk.room` returns `wearable_consent: true/false` for the member. The nurse intake shows a small chip, "Wearable data: allowed" or "Wearable data: not allowed", with no other detail.
 
+## 4. Privacy policy
+Add a short "Wearable data" section to `/privacy`, in plain South African English:
+- what may be collected (steps, heart rate, heart rate variability, sleep, activity, blood oxygen where the device supports it);
+- why (to give nurses a fuller picture);
+- that it's optional;
+- that it's processed under POPIA as special personal information;
+- that the member can withdraw any time in Profile;
+- that third-party device makers have their own privacy terms.
+
+Keep the existing draft banner (admins only).
+
