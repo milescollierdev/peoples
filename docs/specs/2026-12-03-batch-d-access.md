@@ -65,3 +65,14 @@ Quality:
 - the screens that are translated;
 - confirmation that the three VivaScore files were not modified.
 
+## 4. Extra (from the Batch C report): memberships must be created server-side only
+
+Right now the member's own browser writes the new Membership row. Batch C does this on return from PayFast, and the no-payment test path does it too. That means a member could create a membership without paying. Fix it like this:
+- Add a `user_id` field to Membership if it doesn't have one. Fill it in for existing rows from `created_by_id`.
+- Set Membership RLS to: read if `created_by_id` = user OR `data.user_id` = user OR admin; create/update/delete admin only.
+- Make every membership create or extend go through a function with the service role. Always set `user_id`.
+  - `payfastItn`: creates or extends the membership on a verified payment. The return page only polls `payfastStatus`; the browser never writes the membership.
+  - New function `subscribeWithoutPayment`: does what the current no-payment path does, but ONLY while the `plans_without_payment` switch is ON, checked on the server. It refuses otherwise.
+  - Trials and anything else that creates a Membership must also use the service role.
+- Update every Membership read in the app (membership.js, Plans, PaymentWall, Home etc.) so it still finds the member's rows, by `user_id` or `created_by_id`.
+- Test it live once with your own admin account if that is safe, and report the results.
