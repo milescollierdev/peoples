@@ -68,3 +68,15 @@ Replace `src/components/health/VivaScoreStep.jsx` with the attached `VivaScoreSt
 - **#46** If `full_name` is empty, show the email's first part, and initials from that.
 - **#47** Covered by #43.
 
+## Auth screens
+- **#55** Register:
+  - password at least 8 characters, with at least one letter and one number;
+  - a show/hide password toggle;
+  - a valid email format;
+  - friendly error messages (map common SDK errors to plain sentences).
+- **#56** Resend code: a 30-second cooldown with a countdown on the button.
+- **#57** Login:
+  - map "verify your email" to a message with a button to the verification step;
+  - map wrong-password and unknown-email errors to "Email or password is incorrect".
+- **#58** AuthContext: log only `error.message` (or a short code), never whole error objects.
+
