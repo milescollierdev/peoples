@@ -62,3 +62,29 @@ How the sign-in works — preferred order, use the first one that works on this 
 - **B (fallback if server-side sign-in isn't possible):** a public function `staffLookup` `{ staffId }` returns `{ email }` only for an active StaffMember, otherwise the same generic error. The page then calls `base44.auth.loginViaEmailPassword(email, password)` exactly as Login.jsx does.
 - Either way, rate-limit by Staff ID: after 5 failed attempts in 15 minutes return "Too many attempts. Wait 15 minutes and try again." Count them using StaffAccessLog `sign_in_failed` rows. Log `sign_in` on success and set `last_sign_in_at`.
 
+## 5. The nurse-only area
+
+Routes (outside AppLayout, no member bottom nav):
+- `/nurse` → queue (move the CareTeam.jsx UI here, now fed by `careDesk.queue`)
+- `/nurse/room/:id` → room (move the CareRoom.jsx UI here, now fed by `careDesk.room/start/messages/send`; CareChat polls `messages` every 3 seconds while the room is open and the tab is visible)
+- `/nurse/staff` → roster (admins only, section 6)
+- Keep `/care` → redirect to `/nurse` and `/care/:id` → redirect to `/nurse/room/:id` so old links still work.
+
+`NurseLayout`:
+- Header with "Peoples · Nurse portal", the nurse's name and Staff ID, and "Sign out" (logs out and goes to `/nurse/login`).
+- Admins see an extra "Nurse roster" link.
+
+`NurseGate` wraps all `/nurse` routes except the login page:
+- It calls `careDesk.whoami`.
+- Not signed in: send to `/nurse/login`.
+- Signed in but not staff: show a friendly page, "This area is for Peoples nurses", with buttons "Go to the Peoples app" and "Sign in as a nurse". Do not show any data.
+- Staff: render the page.
+- While checking: a skeleton, not an endless spinner. If whoami errors, show ErrorState with a Retry button.
+
+This also fixes the hole where a member could open `/care/<their own id>` and get nurse controls. Remove all nurse controls from anywhere outside `/nurse`.
+
+Member side:
+- In AppLayout, if `whoami` says `isStaff && !isAdmin`, redirect to `/nurse`. Cache the whoami result in sessionStorage for the session.
+- If whoami fails for any reason, treat the person as a normal member and do nothing. Members must never be blocked by this.
+- Profile.jsx:311: replace the admin-only "Care team console" link with "Nurse portal" → `/nurse`, shown to admins and staff.
+
