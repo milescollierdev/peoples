@@ -40,3 +40,10 @@ Add a short "Wearable data" section to `/privacy`, in plain South African Englis
 
 Keep the existing draft banner (admins only).
 
+## 5. Data export
+Include `wearable_data` consent rows in "Download my data". They're ConsentRecords, so check they're there.
+
+## 6. Reply with
+- the files changed;
+- confirmation that existing consents and the consent version are unchanged;
+- confirmation that the three VivaScore files were not modified.
