@@ -39,3 +39,13 @@ The owner wants the app to be extremely easy for anyone, including first-time sm
 - Deleting anything a member created (if such actions exist outside protected files).
 - Leaving the Symptoms chat with an unsent message typed: "Leave without sending?"
 
+## 7. Plain language pass (non-protected screens)
+- Rewrite labels and helper text at about a 12-year-old reading level: short sentences, no jargon. Some substitutions:
+  - "HRV" → "Heart rate variability (how your heartbeat varies)"
+  - "Triage" → "Check"
+  - "Intake" → "Your details for the nurse"
+  - "Adherence" → "Doses taken"
+- **Use one brand name everywhere in member-facing text: "Peoples".** Don't rename the Base44 app itself.
+- Dates: "Today, 10:30", "Yesterday, 18:05", otherwise "3 Dec, 10:30", in the member's local time.
+- Numbers: at most 1 decimal place. Hide units when the value is missing.
+
