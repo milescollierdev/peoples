@@ -34,3 +34,10 @@ With VivaScore data it shows **"Blood pressure 0/0 mmHg – BELOW RANGE"**, buil
 - Done steps keep "Today, 10:45".
 - "Delivery address to be confirmed" becomes a link: "Add your delivery address" → `/profile`, scrolling to and highlighting the address field.
 
+## 7. Profile
+- The ID number help text "Matched to your face scan before a nurse sees you" is no longer true. Change it to "Used to confirm who you are when you see a nurse. 13 digits."
+- **Vitals over time:**
+  - only use scans with `vitals_source === "vivascore"`;
+  - the "Blood pressure" tab must only appear when at least two such scans have **both** BP numbers in `vitals`, otherwise hide it;
+  - the "BP risk" and "Breathing" tabs follow the same at-least-two-points rule (empty state otherwise).
+
