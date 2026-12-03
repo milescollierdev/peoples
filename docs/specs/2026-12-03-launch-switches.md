@@ -27,3 +27,36 @@ RLS:
   - Any function that honours a shortcut must check the switch on the server too, not just hide a button.
 - Put the defaults in ONE place per side (a `DEFAULTS` object at the top of each helper), with a comment next to each one naming the files that use it.
 
+## 3. The switches (default = ON = today's behaviour)
+
+**`nsfas_skip_face_check`**
+- Label: "NSFAS: allow 'Skip face check'"
+- Today: the Skip face check option in the NSFAS sign-in is shown to everyone.
+- When OFF:
+  - hide the option;
+  - make the server refuse any skip request with a friendly message: "Face check is required to sign in with NSFAS."
+
+**`card_face_unlock_bypass`**
+- Label: "Payments: card unlock without a face match"
+- First look at what FaceIdGate does today now that no `image_uri` is saved, and keep exactly that when ON.
+- When OFF: FaceIdGate requires a real face match. If the member has no reference photo, show "Card unlock needs a face photo on file. Please contact support." instead of failing silently.
+- Tell me in your reply what today's behaviour actually is.
+
+**`plans_without_payment`**
+- Label: "Memberships: subscribe without paying (test mode)"
+- Today: a plan can be subscribed with no payment step.
+- When OFF: the subscribe button shows "Payments are coming soon" and does not create or upgrade a subscription. Also enforce this on the server if subscribing goes through a function.
+
+**`trial_used_at_booking`**
+- Label: "Trial consult is used up at booking"
+- Today: the free trial consult is consumed when the visit is booked.
+- When OFF: consume it when the visit is finalised instead. Do this in `finalizeConsultation`, keeping that function's idempotency. A cancelled or never-started booking then leaves the trial unused.
+
+**`admin_skip_scan`**
+- Label: "Admins can skip the face scan"
+- Today: admins can skip the VivaScore scan (`vitals_source: "admin_skip"`).
+- When OFF: hide that skip.
+- Do this from Scan.jsx or wherever the skip button lives. Do NOT edit `src/components/health/VivaScoreStep.jsx`, `src/pages/HealthScanReturn.jsx` or `base44/functions/vivascore/entry.ts`. If the skip lives inside one of those files, stop and tell me instead of changing it.
+
+If you find any other temporary or test-only shortcut while doing this (fake data, test bypasses, "for now" code), add it as a switch the same way and list it in your reply. Don't change its behaviour.
+
