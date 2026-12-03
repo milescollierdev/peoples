@@ -40,3 +40,16 @@ Apply it to EVERY email the code sends today:
 
 List each one with its subject line. Subjects start with nothing fancy, e.g. "Your Peoples visit is booked for 14:30 today".
 
+## 3. Password reset, email verification and invite emails
+
+These may be sent by the Base44 platform rather than by our code. Tell me which they are:
+- forgot password / reset;
+- verify email / one-time code;
+- the app invite.
+
+For each one:
+- If the platform sends it, tell me whether its template can be customised anywhere (dashboard setting, SDK option, or a custom email template feature) and what it already shows (it should now carry the app name Peoples and the new logo).
+- If there's a supported way to brand it with our layout, do it.
+- If the only way would be building our own password-reset token system, do NOT build it (security risk). Just report.
+- If our own Forgot-password page shows any text around it, make that text match the app's style and SA English.
+
