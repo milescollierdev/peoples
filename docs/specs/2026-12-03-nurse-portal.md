@@ -88,3 +88,23 @@ Member side:
 - If whoami fails for any reason, treat the person as a normal member and do nothing. Members must never be blocked by this.
 - Profile.jsx:311: replace the admin-only "Care team console" link with "Nurse portal" → `/nurse`, shown to admins and staff.
 
+## 6. Roster page `/nurse/staff` (admins only), backed by admin-only function `manageStaff`
+
+Admins can:
+- **Add a nurse.** Fields: full name, email, title. The Staff ID is generated automatically as the next `PN-####`.
+  - Then invite that email to the app as a normal user (`base44.users.inviteUser(email, 'user')` or the platform's equivalent).
+  - Show the new Staff ID in a success card with a Copy button and the text: "Send this Staff ID to the nurse. They set their password from the invite email, then sign in at /nurse/login."
+- **Turn a nurse off or on.** This is a switch. Off means careDesk refuses them on their very next request.
+- **Resend the invite** for a nurse.
+- **See the roster.** It shows Staff ID, name, email, title, active, and last sign-in.
+- **See recent activity.** A simple table of the latest 50 StaffAccessLog rows.
+
+Guard rails:
+- Reject duplicate emails or Staff IDs with a clear message.
+- Never delete StaffMember rows; deactivate them instead.
+
+## 7. When done
+Reply with:
+- every file created or changed;
+- which sign-in option (A or B) you used and why;
+- confirmation that the three VivaScore files and the payment/NSFAS files were not modified.
