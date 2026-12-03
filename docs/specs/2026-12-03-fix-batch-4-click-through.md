@@ -46,3 +46,8 @@ With VivaScore data it shows **"Blood pressure 0/0 mmHg – BELOW RANGE"**, buil
 - In VivaScoreResults, show those two BMI items under the label "BMI from this scan", with the explanation "Based on the height and weight entered for this scan."
 - On the Scan page, before VivaScoreStep, show a one-line reminder: "Check your height and weight are right – they affect your results." Use the profile values. **Don't** change VivaScoreStep.jsx itself.
 
+## 9. Onboarding slide 2 (AccessSlide)
+- The **Next** button sits higher on slide 2 than on the other slides, and "Swipe to access" text still shows. Put Next at the **same position** as on the other slides (bottom, full width), and remove the "Swipe to access" text.
+- **Don't** change the NSFAS "Already a member? Sign in with facial recognition" link or what it opens. Keep it below the Next button.
+
+When done, list the files by section. Report what you did for #4, and confirm that no protected or VivaScore file changed.
