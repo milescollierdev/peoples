@@ -17,3 +17,10 @@ Replace `src/components/health/VivaScoreStep.jsx` with the attached `VivaScoreSt
   - meta description "Scan, check your symptoms and see a nurse – all in one place.",
   - remove the Base44 favicon reference (no custom icon exists yet).
 
+## Home
+- **#7** Fall back to "Order placed" when an order has no events.
+- **#8** In the care path, show pulse and **BP risk** only, never raw blood pressure numbers.
+- **#9** Use "Care team" when `nurse_name` is missing.
+- **#11** Derive the free-steps count including `trial.consult_used`. **Read-only display change**: don't change trial logic.
+- **#41** TodayMedicine: show a skeleton while loading instead of returning null.
+
