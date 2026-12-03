@@ -10,3 +10,7 @@ With VivaScore data it shows **"Blood pressure 0/0 mmHg – BELOW RANGE"**, buil
 - VivaScore's own rating badges are the single source of truth for "good/average/poor".
 - Also remove the paragraph under it ("Blood pressure and pulse rate sit below the usual range…").
 
+## 2. Scan result: hide empty boxes
+- The "FACIAL HEALTH SCAN" summary card renders empty when `scan.summary` is blank (always the case now). Don't render it when the summary is empty.
+- Keep only **one** disclaimer line under the results. Remove the duplicate paragraph "Your pulse and other readings were measured by the VivaScore camera scan…" or merge it into the existing one.
+
