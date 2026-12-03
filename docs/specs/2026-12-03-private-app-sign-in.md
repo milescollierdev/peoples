@@ -27,3 +27,12 @@ Most likely AuthContext / `App.jsx` calls `navigateToLogin()` / `redirectToLogin
 - On the Nurse side the second button reads "Sign out and sign in with a Nurse ID". It signs out WITHOUT bouncing to the Base44 page: use `base44.auth.logout()` with redirect to our `/login?as=nurse`, or clear the session locally and stay on our page.
 - Add a link "Nurse sign-in" on Profile (admins only) that goes to `/login?as=nurse`, so the owner can reach it in one tap for demos.
 
+## 5. Test and report
+Test as far as you safely can: render `/login?as=nurse` signed out, and do a Nurse ID lookup for PN-XXXX. Don't change any passwords or create users.
+
+Reply with:
+- what you found in section 1;
+- the files changed;
+- whether the signed-out sign-in really works while Private.
+
+Same ground rules: never edit the three VivaScore files.
