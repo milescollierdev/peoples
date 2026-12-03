@@ -34,3 +34,10 @@ Replace `src/components/health/VivaScoreStep.jsx` with the attached `VivaScoreSt
 - **#14** Load-failure screen: add a secondary "Back to home" link.
 - **#15** Consent copy: "A one-minute camera scan of your face. You'll see your results straight after."
 
+## Symptoms
+- **#16** Look up urgencyCopy with a fallback to the "routine" style. Never crash on an unknown value.
+- **#17** If the opening Ayo call fails, show the inline error banner with **Try again**.
+- **#18** On a failed send, remove the unsent bubble, put the text back in the input box, and show "Message not sent – tap send to try again".
+- **#20** `primary_symptom`: take it from Ayo's summary when available, not from the first chat line.
+- **#21** Before creating a SymptomSession, reuse an open (unfinished) one for this member and cycle. Guard against double creation with an in-flight flag.
+
