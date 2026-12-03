@@ -29,3 +29,13 @@ Other changes:
 - Register stays member-only. On the Nurse side, show the line: "Nurses don't sign up here — your administrator gives you a Nurse ID."
 - After a member signs in they go to their returnTo, as today. If a roster nurse (not an admin) signs in on the Member side, AppLayout already sends them to `/nurse`. Keep that.
 
+## 2. Call them Nurse IDs
+
+Rename every user-facing "Staff ID" to **"Nurse ID"**:
+- the login form;
+- NurseLayout header;
+- the roster page;
+- success cards, emails and error messages, e.g. "That Nurse ID and password don't match. Check them and try again." and "This Nurse ID is switched off…".
+
+Keep the `PN-XXXX` format and all field/function names in code (`staff_id` etc.) as they are, so nothing breaks.
+
