@@ -8,3 +8,18 @@ The owner wants nurses to have their own login (Staff ID + password) and their o
 - Member RLS on Consultation, SymptomSession, FaceScan, Prescription, ConsultMessage, User — leave as is.
 - What a consultation does clinically (intake, possible conditions, chat, video, finalising a prescription/order) stays the same. We are only changing who may do it and where it lives.
 
+## 1. New entities
+
+`StaffMember`:
+- `staff_id` (string, required, unique, format `PN-XXXX`, `PN-XXXX`…, upper case)
+- `full_name` (string, required)
+- `email` (string, required, lower-cased)
+- `title` (string, default "Registered nurse")
+- `active` (boolean, default true)
+- `last_sign_in_at` (date-time)
+- RLS: create/read/update/delete admin only (`{"user_condition":{"role":"admin"}}`). Nurses never read this table directly; the function below does it.
+
+`StaffAccessLog` (POPIA audit trail):
+- `staff_id`, `staff_email`, `action` (e.g. `open_room`, `start`, `finalize`, `send_message`, `sign_in`, `sign_in_failed`), `consultation_id` (optional), `at` (date-time)
+- RLS: read admin only, no client create/update/delete (written only by the service role in functions).
+
