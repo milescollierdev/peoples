@@ -14,3 +14,9 @@ Same rules as before:
 - Slide text: one short headline and at most 2 short lines each.
 - Leave the NSFAS "Sign in with facial recognition" button and its sheet exactly as they are. Don't move, restyle or rename them.
 
+## 2. Symptoms: "I forgot to mention something" (finding #19)
+- After Ayo's summary is ready, show a secondary button **"Add something I forgot"**. It re-opens the input for **one** more message.
+- When it's sent, run the existing symptomTriage summary step again so the session summary, urgency and primary symptom update. Show "Summary updated".
+- Allow this **only** while no Consultation exists for this SymptomSession. If a consultation already exists, show "Your nurse already has your details. Tell them in the consultation." instead.
+- Don't change any consult-flow file. Only Symptoms.jsx, SymptomChat.jsx and symptomTriage if needed.
+
