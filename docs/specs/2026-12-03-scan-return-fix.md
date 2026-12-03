@@ -14,3 +14,9 @@ What changed in them:
 - Scan state now lives in **localStorage** with a 2-hour expiry.
 - `isVivaScorePending(id)` accepts the page's id when the stored id was lost.
 
+## 2. Onboarding gate (AppEntry / wherever `hv_welcomed` is read and written)
+- Store `hv_welcomed` in **localStorage** instead of sessionStorage. When reading it, accept either, so existing tabs keep working.
+- **Never** show the onboarding on `/health-scan/return`.
+- **Never** show it on `/scan` while `localStorage.healthScanPending === "1"`.
+- Everything else about onboarding stays the same.
+
