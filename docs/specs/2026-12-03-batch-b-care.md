@@ -93,3 +93,12 @@ Member side:
 - Also show "Download visit summary" so they can take it with them.
 - Include the referral in the visit summary.
 
+## 5. Rating after each visit
+
+New entity `VisitRating`:
+- Fields: `consultation_id`, `member_id`, `stars` (1–5), `comment`, `created_at`.
+- RLS: the member creates and reads their own; admin reads all.
+- One rating per consultation.
+
+When the member opens a completed visit that has no rating, show "How was your visit?": five big stars plus an optional comment, and "Thanks!" after sending. Nurses do not see individual ratings.
+
