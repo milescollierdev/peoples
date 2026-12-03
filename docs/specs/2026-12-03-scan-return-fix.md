@@ -20,3 +20,15 @@ What changed in them:
 - **Never** show it on `/scan` while `localStorage.healthScanPending === "1"`.
 - Everything else about onboarding stays the same.
 
+## 3. Scan page fallback (`src/pages/Scan.jsx`)
+- On load, `import { isVivaScorePending, pendingFaceScanId } from '@/components/health/VivaScoreStep'`.
+- If `isVivaScorePending()` is true:
+  - with `pendingFaceScanId()` returning an id: use that id (as now);
+  - if it returns null: use the **latest FaceScan in the open visit that has no `vitals_source`**, and pass its id as `faceScanId`.
+  - In both cases, go straight to the VivaScoreStep stage. **No prep coach** and no onboarding.
+- Don't change anything else on the page.
+
+## Don't touch
+The `vivascore` function, NSFAS sign-in, memberships and payments, the nurse consult flow, and reminders.
+
+When done, list every file you changed and say where `hv_welcomed` is now read and written.
