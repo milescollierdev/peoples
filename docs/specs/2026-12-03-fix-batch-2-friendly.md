@@ -9,3 +9,10 @@ The owner wants the app to be extremely easy for anyone, including first-time sm
   - When everything is done, it says "You're all set" and offers "Start a new visit" when relevant.
 - Number the care path steps (1, 2, 3…) with a short "why" line each, for example "Scan – measures your pulse in one minute".
 
+## 2. Help everywhere
+- A small **"Need help?"** link in the page header of Home, Scan, Symptoms, Pharmacy and Profile. It opens a bottom sheet with 3–5 short FAQs for that page, written for that page. Examples:
+  - **Scan:** "The camera won't open", "The scan says try again", "How long does it take?", "Is my face stored?" (answer: no video or photo is stored by Peoples; only the readings).
+  - **Symptoms:** "What should I type?", "Is Ayo a doctor?" (no – Ayo collects information for the nurse).
+  - **Pharmacy:** "When will my medicine arrive?", "How do reminders work?"
+- Each sheet ends with "Still stuck? Contact support". Use a `SUPPORT_CONTACT` constant in one place (`src/lib/support.js`), defaulting to a mailto link to the app owner's email if one is configured, otherwise the text "Ask the clinic team". Don't invent a phone number.
+
