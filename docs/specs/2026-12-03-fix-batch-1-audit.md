@@ -80,3 +80,14 @@ Replace `src/components/health/VivaScoreStep.jsx` with the attached `VivaScoreSt
   - map wrong-password and unknown-email errors to "Email or password is incorrect".
 - **#58** AuthContext: log only `error.message` (or a short code), never whole error objects.
 
+## Helpers
+- **#59** orderStage: sort events by time, then de-duplicate before deciding the current step.
+- **#60** prettyDate: return "" for invalid dates.
+- **#61** money: return "" for a missing price (callers hide the row).
+- **#62** BodyMetricsForm: show why the button is disabled, with an inline range message per field.
+- **#63** ScanCapture: guard `getContext` returning null. **Only if** ScanCapture is still used anywhere outside protected files; otherwise leave it.
+
+## Check only (report, don't change)
+- **#67** Confirm whether the Prescription and MedicineOrder read rules `{"data.member_id": "{{user.id}}"}` really let a member read their own records in Base44. Report yes or no with evidence. Don't change the rules.
+
+When done, list every file you changed, by finding number. Confirm that no [PROTECTED] file and no `vivascore` function file was changed.
