@@ -53,3 +53,12 @@ For each one:
 - If the only way would be building our own password-reset token system, do NOT build it (security risk). Just report.
 - If our own Forgot-password page shows any text around it, make that text match the app's style and SA English.
 
+## 4. Preview
+
+Add an admin-only page `/admin/emails` that renders each email template with sample data inside the app, so the owner can see how they look. Add a "Send me a test" button that sends that template to the signed-in admin's own email only. Link it from the Admin dashboard.
+
+## 5. Reply with
+- the files changed;
+- the list of emails and subjects;
+- the section 3 findings;
+- confirmation that `base44/functions/vivascore/entry.ts` is now 691 lines with only the comment changed and the other two VivaScore files are untouched.
