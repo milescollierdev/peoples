@@ -7,3 +7,20 @@ The owner needs consent for wearable data: smartwatches and fitness trackers suc
 - Rows work as they do now: accepting adds a row with `accepted: true`, withdrawing adds a new row with `accepted: false`, and the latest row wins.
 - Keep the current consent version as it is. Do NOT bump it: existing members must not be forced through the whole consent screen again.
 
+## 2. Where people give it
+
+**ConsentGate (new members):** add a 4th OPTIONAL tick box under the required ones, with this text:
+- Main line: "I agree to Peoples collecting health data from my wearable device (such as a smartwatch or fitness tracker) to support my care."
+- Small grey helper text: "This can include steps, heart rate, sleep and activity. Only you and the nurses who care for you see it. You can switch this off any time in Profile."
+
+It's optional: Continue still works without it.
+
+**Existing members:** show a one-time, dismissible card on Profile (not Home) if they have no `wearable_data` row yet:
+- "Use a smartwatch or fitness tracker? Let Peoples use your wearable data to support your care."
+- Buttons: "Allow" and "Not now". "Not now" records nothing and hides the card for 30 days (localStorage, wrapped in try/catch).
+
+**Profile → My data:** add a "Wearable data" switch:
+- It shows the current state and the date it was last changed.
+- Turning it ON records acceptance.
+- Turning it OFF asks first: "Stop using wearable data? We'll stop collecting it from now on. Data already collected stays in your record unless you ask us to delete it." Then it records the withdrawal.
+
