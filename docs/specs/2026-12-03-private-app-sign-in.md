@@ -5,3 +5,14 @@ The app stays **Private**; it's a proof of concept and won't be released until n
 ## 1. Find out where that redirect happens and report it
 Most likely AuthContext / `App.jsx` calls `navigateToLogin()` / `redirectToLogin()` when the public-settings check returns `auth_required`, or ProtectedRoute does. Tell me the file and line.
 
+## 2. Let our sign-in page render for signed-out visitors
+- For these public routes, skip the platform redirect and render our page:
+  - `/login` (with `?as=nurse`);
+  - `/nurse/login`;
+  - `/forgot-password` and `/reset-password`;
+  - `/privacy` and `/terms`;
+  - `/verify/:code`;
+  - `/health-scan/return`.
+- For every OTHER route, a signed-out visitor goes to OUR `/login?returnTo=…`, not the Base44 hosted page. If our page can't work for some reason, fall back to today's behaviour.
+- Don't open anything else up. RLS, entity rules and the Private visibility setting stay exactly as they are. Members' data must still need a signed-in account.
+
