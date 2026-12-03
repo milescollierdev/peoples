@@ -4,3 +4,9 @@ Same rules:
 - **don't touch** [PROTECTED] files (NSFAS sign-in sheet and nsfasFaceLogin, memberships and payments, the nurse consult flow including CareRoom, IntakePanel and finalizeConsultation, FaceIdGate, analyzeFaceScan);
 - **don't touch** the `vivascore` function, `VivaScoreStep.jsx` or `HealthScanReturn.jsx`.
 
+## 1. Scan result: remove the "Compared with your age" card (ScanComparison) – IMPORTANT
+With VivaScore data it shows **"Blood pressure 0/0 mmHg – BELOW RANGE"**, built from missing numbers. It also says pulse 56 is "BELOW RANGE" in red, while VivaScore rates the same reading "Average". Conflicting verdicts are confusing and alarming.
+- Stop rendering ScanComparison wherever it appears (Scan result, VisitDetail, Home).
+- VivaScore's own rating badges are the single source of truth for "good/average/poor".
+- Also remove the paragraph under it ("Blood pressure and pulse rate sit below the usual range…").
+
