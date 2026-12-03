@@ -13,3 +13,23 @@ The owner has asked for these features. They are building blocks for launch.
 - Big tap targets. Make it idiot-proof: every screen has loading, empty and error states.
 - Anything that a launch decision might need to switch off goes in the existing AppSwitch / Launch checklist system, with a clear label and description. Add it to the DEFAULTS in both helpers.
 
+## 1. POPIA consent before the first scan
+New entity `ConsentRecord`:
+- Fields: `user_id`, `consent_type` (`health_data`, `face_scan`, `terms`, `privacy`, `marketing_sms`), `version` (string, e.g. `2026-12-v1`), `accepted` (bool), `accepted_at`.
+- RLS: owner and admin read; owner create; no update/delete (a withdrawal is a new row with `accepted: false`).
+
+New component `ConsentGate`:
+- Shown once, before the member's first scan. Show it in Scan.jsx before VivaScoreStep renders, and before the first symptom check.
+- Plain-language summary, short paragraphs, not legal walls:
+  - what we collect: health answers, scan readings (pulse, BP risk, etc.), visit notes;
+  - the face scan video is processed by our scan partner VivaScore to measure vital signs, and Peoples does not store your face video or photo;
+  - nurses see this to care for you;
+  - you can ask us to delete your data any time from Profile.
+- Three separate tick boxes, all required:
+  - "I agree to Peoples processing my health information to provide care";
+  - "I agree to the face scan being processed by VivaScore to measure my vital signs";
+  - "I accept the Terms of use and Privacy policy" (both links open the pages below).
+- One optional tick box: "Send me SMS/WhatsApp reminders about my visits".
+- Button "Continue" (disabled until the required boxes are ticked).
+- Save one ConsentRecord per box with the current version. If the version changes later, ask again.
+
