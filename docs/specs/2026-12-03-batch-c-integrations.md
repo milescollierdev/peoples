@@ -92,3 +92,33 @@ If the app stores any of those today:
 - write a one-off admin-run function `scrubCardData` that blanks those fields on existing rows;
 - do NOT run it — tell me it exists, and I'll ask the owner.
 
+## 3. SMS / WhatsApp and email reminders
+
+**Email** works now through the platform's built-in email integration (`base44.integrations.Core.SendEmail`, or whatever this app's SDK exposes). Use it for:
+- booking confirmation;
+- a reminder 30 minutes before a booked visit;
+- "Your nurse is ready" when a consultation goes live;
+- prescription/order updates.
+
+Plain, short emails with a link back to the app. Respect a new Profile setting "Email me about my visits", which is on by default.
+
+**SMS/WhatsApp** comes through a provider abstraction in `base44/shared/notify.ts`:
+- Clickatell when `CLICKATELL_API_KEY` is set (`POST https://platform.clickatell.com/messages`, header `Authorization: <key>`).
+- Otherwise Twilio when `TWILIO_ACCOUNT_SID` / `TWILIO_AUTH_TOKEN` / `TWILIO_FROM` are set. Add `TWILIO_WHATSAPP_FROM` for WhatsApp.
+- If neither is set, skip SMS silently.
+- Only send SMS/WhatsApp to members who ticked the `marketing_sms` consent (Batch A) and have a mobile number.
+- Normalise SA numbers to E.164 (`0821234567` → `+27821234567`).
+- Keep messages under 160 characters, with no health details in the text (POPIA): e.g. "Peoples: your nurse is ready. Open the app to join."
+
+**Scheduling:**
+- Use the platform's scheduled automation / workflow feature to run a `sendReminders` function every 5 minutes. It finds visits starting in 25–35 minutes that haven't been reminded and records `reminder_sent_at` on the consultation, so nothing is sent twice.
+- If scheduled functions aren't available, tell me, and send the reminder at booking time plus on opening the app instead.
+
+**Nurse alerts by email:** when a member joins the queue and no nurse has opened the portal in the last 10 minutes, email the nurses on shift (StaffShift) or, if there are none, the admins. Send at most one email per 10 minutes.
+
+## 4. Reply with
+- the files created or changed;
+- the secret names per provider;
+- what the card audit found;
+- whether scheduling worked;
+- confirmation that the three VivaScore files were not modified.
