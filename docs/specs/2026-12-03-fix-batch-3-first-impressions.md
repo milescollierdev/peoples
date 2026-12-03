@@ -26,3 +26,7 @@ Same rules as before:
 - If the browser still sends `scan_context`, ignore it.
 - Keep the function's input and output shape otherwise unchanged.
 
+## 4. "Finish your profile" nudge on Home
+- If the member is missing any of: ID number, mobile number, or delivery address, show a small card under "Your next step": "Finish your profile so we can deliver your medicine", with a **Finish profile** button to `/profile`. The card scrolls to and highlights the first missing field.
+- Hide it once all three are filled. **Never** block anything with it.
+
