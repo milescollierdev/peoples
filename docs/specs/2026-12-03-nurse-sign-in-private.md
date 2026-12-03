@@ -16,3 +16,11 @@ Same ground rules: never edit the three VivaScore files, and keep member sign-in
 - **NurseLayout header:** next to Sign out, add "Switch account" → `/login`.
 - **NurseGate "not staff" screen:** the "Sign in as a nurse" button → `/login?as=nurse`. It must not sign the person out.
 
+## 3. Demo note for admins
+On the nurse side of `/login`, admins see a tiny grey hint (admins only): "Demo: your own Nurse ID is PN-XXXX with your normal Peoples password." Read the ID from the roster through careDesk whoami; don't hard-code it.
+
+## 4. Reply with
+- the files changed;
+- which sign-in method worked for switching (section 1);
+- confirmation that the three VivaScore files were not modified.
+
