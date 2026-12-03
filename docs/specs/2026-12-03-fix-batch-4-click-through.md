@@ -22,3 +22,10 @@ With VivaScore data it shows **"Blood pressure 0/0 mmHg – BELOW RANGE"**, buil
 - If Profile has **no** working "delete my record" action, change the sentence to "You can withdraw consent at any time – ask the clinic team to delete your record." (use SUPPORT_CONTACT).
 - **Don't** build a deletion feature. Report which case applied.
 
+## 5. Symptoms page (member view)
+- **Hide "Possible conditions"** (the condition names and reasons) from the member's Symptoms page. They were meant for the nurse. Keep them stored and shown in the nurse's intake/CareRoom exactly as now; don't edit those files.
+- Rewrite the member-facing recommended action in plain words. Instead of "Proceed with video consultation for clinical assessment of hydration status…", show "Next: a short video call with a nurse." Keep the raw text for the nurse.
+- **Red flags:** instead of a bare red bullet, show a clear box:
+  - text "Tell the nurse straight away: <flag>";
+  - for urgency `urgent`, add "If you feel much worse – for example you can't keep any fluids down, have trouble breathing or chest pain – call 10177 or go to your nearest emergency unit."
+
