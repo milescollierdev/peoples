@@ -52,3 +52,15 @@ The owner wants a Nurse ID to demonstrate the nurse portal with.
 - Do NOT set, change or reset any password. He signs in with his Nurse ID and his own existing Peoples password.
 - Tell me the Nurse ID it got, and whether his account has a password set or only uses Google sign-in, if the platform lets you see that. If it's Google-only, say so; he can set a password with Forgot password.
 
+## 4. REPORT ONLY (no code changes): the VivaScore overall score
+
+The owner wants the overall score that VivaScore shows at the end of a scan to be displayed in the app and on the Profile. Before we build anything, I need facts.
+- Read the owner's most recent FaceScan with `vitals_source: "vivascore"`, and list every item `code`/`name` in `vivascore_results`, with its value and `displayValue`.
+- Also call the `vivascore` function once as the owner with `{ action: "observations" }` (read-only). List every distinct observation code it returns, including any aggregate or `_Score` items, with values.
+- Tell me which item, if any, looks like an overall score: for example a code containing "Score", "VivaScore", "HealthScore", "Longevity" or "Wellness", or a value in the 0–100 or 0–1000 range.
+- Don't change any record, and don't touch the VivaScore files.
+
+## 5. Reply with
+- the files changed for sections 1–3;
+- the demo Nurse ID;
+- the full section 4 report.
