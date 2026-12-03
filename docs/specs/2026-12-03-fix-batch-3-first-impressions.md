@@ -20,3 +20,9 @@ Same rules as before:
 - Allow this **only** while no Consultation exists for this SymptomSession. If a consultation already exists, show "Your nurse already has your details. Tell them in the consultation." instead.
 - Don't change any consult-flow file. Only Symptoms.jsx, SymptomChat.jsx and symptomTriage if needed.
 
+## 3. Readings for Ayo come from the server, not the browser (finding #68)
+- In `base44/functions/symptomTriage/entry.ts`, stop trusting `scan_context` sent by the browser. Load the member's latest FaceScan **server-side**: the current user's most recent record, using `asServiceRole` with an ownership check (`created_by_id` or `created_by` equals the current user).
+- Build the context with the same rules as `lib/vitals.js`: VivaScore readings and risk estimates labelled as estimates, admin_skip giving "scan skipped", no temperature, and no invented blood pressure numbers.
+- If the browser still sends `scan_context`, ignore it.
+- Keep the function's input and output shape otherwise unchanged.
+
