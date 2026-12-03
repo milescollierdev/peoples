@@ -60,3 +60,23 @@ RLS:
 
 If you find any other temporary or test-only shortcut while doing this (fake data, test bypasses, "for now" code), add it as a switch the same way and list it in your reply. Don't change its behaviour.
 
+## 4. Admin page `/admin/switches` — "Launch checklist"
+- **Access:** admin only. Non-admins get the standard "not available" screen.
+- **Rows:** one per switch, showing the label, a plain-English description, an on/off toggle, and who changed it last and when.
+- **Turning off:** turning a switch OFF asks for confirmation first ("Turn off …? Members will …").
+- **Turning on:** turning one back ON just works.
+- **Header:** "These are temporary shortcuts for testing. Turn them all off before you launch." Show a counter: "3 of 5 shortcuts still on".
+- **Links:** add a "Launch checklist" link next to "Nurse portal" on Profile (admins only), and on the nurse roster page.
+- **Reminder banner:** while any switch is ON, admins see a small banner at the top of Profile: "Test shortcuts are on — Launch checklist".
+- **First visit:** if the page finds no AppSwitch rows, it creates them with the defaults above.
+
+## 5. Do not touch
+- The three VivaScore files named above.
+- The nurse portal files, apart from adding the one link.
+- Nothing else should change behaviour while every switch is ON.
+
+## 6. Reply with
+- the files changed;
+- what FaceIdGate does today;
+- any extra switches you added;
+- confirmation that with every switch ON the app behaves exactly as before.
