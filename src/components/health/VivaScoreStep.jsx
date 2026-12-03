@@ -172,7 +172,7 @@ function StartForm({ faceScanId, createFaceScan, profile }) {
       heightInCm: Number(form.heightInCm), weightInKg: Number(form.weightInKg),
       smoking: form.smoking, bloodPressureMedication: form.bloodPressureMedication, diabetes: form.diabetes,
     };
-    const r = await callVivaScore("session", { profile: body, userAgent: navigator.userAgent });
+    const r = await callVivaScore("session", { profile: body, userAgent: navigator.userAgent, returnOrigin: window.location.origin });
     if (r.ok && r.data.scanAllowed === true && r.data.redirectUrl) {
       ss.set("healthScanStartedAt", new Date().toISOString());
       ss.set("healthScanFaceScanId", scanId);

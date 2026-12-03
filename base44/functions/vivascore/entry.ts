@@ -16,6 +16,8 @@
 //   VIVASCORE_PROD_API_KEY / VIVASCORE_PROD_API_SECRET / VIVASCORE_PROD_REGION (ZA|GB|US)   (production only)
 //   VIVASCORE_RETURN_URL          https://<your app>/HealthScanReturn   (no "?" part)
 //   VIVASCORE_DEFAULT_LANGUAGE    optional, default en-ZA
+//   VIVASCORE_EXTRA_RETURN_HOSTS  optional, comma-separated extra hosts the scan may return to
+//                                 (peopleshealth.app and www.peopleshealth.app are always allowed)
 //
 // Entities (service role only, users must not be able to read or write them):
 //   VivaScoreProfile           { user_id, environment, profile_id, obs_generation }
@@ -406,9 +408,29 @@ async function getOrCreateProfile(base44: any, userId: string, env: string): Pro
 
 // ---------- action: session (server/04) ----------
 
-async function startSession(cfg: Config, profileId: string, profile: Profile, language: string, userAgent: string) {
+// The scan returns to the same address the member started from (base44.app or the custom
+// domain), so their sign-in and saved scan state are still there. Only allow-listed https hosts;
+// anything else falls back to VIVASCORE_RETURN_URL.
+const ALWAYS_ALLOWED_RETURN_HOSTS = ["peopleshealth.app", "www.peopleshealth.app"];
+
+function callbackFor(cfg: Config, returnOrigin: unknown): string {
+  try {
+    if (typeof returnOrigin !== "string" || returnOrigin.length > 200) return cfg.returnUrl;
+    const o = new URL(returnOrigin);
+    if (o.protocol !== "https:" || o.port || o.pathname !== "/" || o.search || o.hash || o.username) return cfg.returnUrl;
+    const configured = new URL(cfg.returnUrl);
+    const extra = readSecret("VIVASCORE_EXTRA_RETURN_HOSTS").split(",").map((h) => h.trim().toLowerCase()).filter(Boolean);
+    const allowed = new Set([configured.hostname.toLowerCase(), ...ALWAYS_ALLOWED_RETURN_HOSTS, ...extra]);
+    if (!allowed.has(o.hostname.toLowerCase())) return cfg.returnUrl;
+    return `https://${o.hostname.toLowerCase()}${configured.pathname}`;
+  } catch {
+    return cfg.returnUrl;
+  }
+}
+
+async function startSession(cfg: Config, profileId: string, profile: Profile, language: string, userAgent: string, callbackURL: string) {
   const body = {
-    callbackURL: cfg.returnUrl,
+    callbackURL,
     platform: "web",
     deviceModel: "web",
     browserUserAgent: userAgent,
@@ -644,7 +666,8 @@ async function handler(req: Request): Promise<Response> {
       const uaRaw = typeof input.userAgent === "string" && input.userAgent ? input.userAgent : req.headers.get("user-agent");
       const userAgent = uaRaw ? uaRaw.slice(0, 512) : "unknown";
       const rec = await getOrCreateProfile(base44, user.id, cfg.env);
-      return reply({ ok: true, data: await startSession(cfg, rec.profile_id, profileValues, language, userAgent) });
+      const callbackURL = callbackFor(cfg, input.returnOrigin);
+      return reply({ ok: true, data: await startSession(cfg, rec.profile_id, profileValues, language, userAgent, callbackURL) });
     }
     if (action === "availability") {
       const rec = await getOrCreateProfile(base44, user.id, cfg.env);
