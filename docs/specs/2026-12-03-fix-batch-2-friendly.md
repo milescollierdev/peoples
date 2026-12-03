@@ -30,3 +30,7 @@ The owner wants the app to be extremely easy for anyone, including first-time sm
 ## 4. Offline banner (whole app)
 - A slim banner at the top: "You're offline. Some things won't load until you reconnect." It appears and disappears automatically with the online/offline events. It's announced politely (`aria-live`).
 
+## 5. Feedback after every action
+- A small success toast after every save or creation outside the protected files: profile saved, reminder set, reminder turned off/on, dose marked, symptom check finished, and so on. One toast system app-wide (sonner if already present, otherwise the existing toaster).
+- Every async button: disabled with a spinner while working, so no double taps.
+
