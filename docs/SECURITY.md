@@ -4,3 +4,4 @@ Peoples has regular security reviews of the app and its backend functions. Detai
 
 - 2026-12-04: first security review
 - 2026-12-04: handle unregistered secret names
+- 2026-12-04: protect backend functions
