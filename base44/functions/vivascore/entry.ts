@@ -587,7 +587,7 @@ function publicObservations(o: Observations): Observations {
   return { disclaimer: o.disclaimer, items: o.items.map(({ type, name, value, date, status }) => ({ type, name, value, date, status })) };
 }
 
-// ---------- action: applyToFaceScan (HealthVerify) ----------
+// ---------- action: applyToFaceScan (Peoples) ----------
 // After a completed VivaScore scan, copy the measured pulse and blood pressure onto the user's
 // FaceScan record, replacing any estimate. Values come from VivaScore on the server, never from the browser.
 
