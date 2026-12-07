@@ -38,3 +38,16 @@ Every one of them must use the new component below. Report the list in your repl
 - Both providers sit behind the same component, so swapping needs no other change.
 - Show the provider in the admin Integrations page: "Maps: Google (active)" or "Maps: OpenStreetMap (no Google key yet)".
 
+## 4. What gets saved
+Save a structured address wherever an address is stored today. Keep the old free-text field filled too, so nothing that reads it breaks.
+
+```
+address: {
+  formatted, street, unit, suburb, city, province, postal_code, country: "ZA",
+  lat, lng, place_id, provider, directions
+}
+```
+
+- Only the member, and staff working on that member's consultation or delivery (via careDesk), may read it. Follow the existing RLS pattern.
+- Nurses and pharmacy screens show the address text, the directions and a small map with the pin. Add an "Open in Google Maps" link (`https://www.google.com/maps/search/?api=1&query=LAT,LNG`) so drivers or nurses can navigate.
+
