@@ -1,6 +1,7 @@
 # Changelog
 
 ## 7 December 2026
+- **Address search:** live South African address suggestions as you type, a map with a draggable pin, "use my current location", and directions for drivers and nurses. Google Maps once the key is added, OpenStreetMap until then.
 - **Languages:** isiZulu, isiXhosa, chiShona, English (South Africa) and Afrikaans, with a one-time picker before sign-in and a setting in Profile. Ayo replies in the member's language.
 - Face-scan screens translated into all five languages.
 - Custom domain `peopleshealth.app` connected.
