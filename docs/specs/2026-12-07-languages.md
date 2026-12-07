@@ -35,3 +35,11 @@ English means South African English (keep the existing SA English rules for the 
 - The picker must also cover our own `/sign-in` page (Member and Nurse tabs) and signed-in users who have never chosen.
 - Note: Base44's own "Welcome to Peoples" platform login page (shown while the app is Private) is outside our code. Do not try to change it.
 
+## 3. Saving to the account
+- Add `preferred_language` (string, one of `zu`, `xh`, `sn`, `en`, `af`) to the user's own profile record.
+  - Users may read and update only their own value. Keep the existing RLS pattern.
+- After sign-in:
+  - If the profile has no `preferred_language` but `peoples.lang` is set, copy it to the profile.
+  - If the profile has one, it wins, and update `peoples.lang` to match.
+- Nurses: store the same field on their own record and apply it in the nurse portal.
+
