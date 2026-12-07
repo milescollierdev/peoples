@@ -13,6 +13,7 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import { base44 } from "@/api/base44Client";
 import { Button } from "@/components/ui/button";
 import { Loader2 } from "lucide-react";
+import { useScanText } from "@/components/health/scanStrings";
 
 const APP_LANGUAGE = "en-ZA";
 const RETRY_OFFSETS_MS = [5_000, 15_000, 30_000];
@@ -87,11 +88,13 @@ function nextScanText(av) {
   return new Date(t).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
 }
 
+// Error values are scanStrings keys, shown in the app's language.
 const RANGES = {
-  ageInYears: [13, 120, "Enter an age from 13 to 120."],
-  heightInCm: [120, 220, "Enter a height from 120 to 220 cm (whole number)."],
-  weightInKg: [30, 300, "Enter a weight from 30 to 300 kg (whole number)."],
+  ageInYears: [13, 120, "errAge"],
+  heightInCm: [120, 220, "errHeight"],
+  weightInKg: [30, 300, "errWeight"],
 };
+const FIELD_ERROR_KEYS = { ageInYears: "errAge", heightInCm: "errHeight", weightInKg: "errWeight", gender: "errGender" };
 
 function validate(form) {
   const errors = {};
@@ -99,7 +102,7 @@ function validate(form) {
     const raw = String(form[field] ?? "").trim();
     if (!/^\d+$/.test(raw) || Number(raw) < min || Number(raw) > max) errors[field] = msg;
   }
-  if (form.gender !== "male" && form.gender !== "female") errors.gender = "Choose male or female.";
+  if (form.gender !== "male" && form.gender !== "female") errors.gender = "errGender";
   return errors;
 }
 
@@ -115,6 +118,7 @@ export default function VivaScoreStep({ faceScanId, createFaceScan, profile = {}
 // ---------- before the scan ----------
 
 function StartForm({ faceScanId, createFaceScan, profile }) {
+  const s = useScanText();
   const [form, setForm] = useState({
     ageInYears: toWhole(profile.ageInYears), heightInCm: toWhole(profile.heightInCm), weightInKg: toWhole(profile.weightInKg),
     gender: profile.gender === "male" || profile.gender === "female" ? profile.gender : "",
@@ -144,7 +148,7 @@ function StartForm({ faceScanId, createFaceScan, profile }) {
     setNotice(null);
     if (isInsideFrame()) {
       setNotice({
-        text: "The face scan can't run inside a preview or embedded window. Open the app in its own browser tab (or on your phone) to scan.",
+        key: "frame",
         link: window.location.href,
       });
       return;
@@ -163,7 +167,7 @@ function StartForm({ faceScanId, createFaceScan, profile }) {
       }
       if (!scanId) {
         setBusy(false);
-        setNotice({ text: "We couldn't start the scan. Please try again." });
+        setNotice({ key: "startFail" });
         return;
       }
     }
@@ -181,14 +185,14 @@ function StartForm({ faceScanId, createFaceScan, profile }) {
       return;
     }
     setBusy(false);
-    if (r.ok) setNotice({ text: r.data.message || "You can't do a face scan right now.", next: nextScanText(r.data) });
-    else if (r.status === 400 && r.error?.field) setErrors({ [r.error.field]: r.error.message });
+    if (r.ok) setNotice({ key: "notNow", next: nextScanText(r.data) });
+    else if (r.status === 400 && r.error?.field) setErrors({ [r.error.field]: FIELD_ERROR_KEYS[r.error.field] || r.error.message || "startFail" });
     else if (r.status === 401) base44.auth.redirectToLogin(window.location.href);
-    else setNotice({ text: "We couldn't start the scan. Please try again." });
+    else setNotice({ key: "startFail" });
   }
 
   const input = "mt-1 w-full rounded-md border border-input bg-background px-3 py-2";
-  const err = (f) => errors[f] && <p id={`${f}-error`} role="alert" className="mt-1 text-sm text-destructive">{errors[f]}</p>;
+  const err = (f) => errors[f] && <p id={`${f}-error`} role="alert" className="mt-1 text-sm text-destructive">{s(errors[f])}</p>;
   const numField = (id, field, label, min, max) => (
     <div>
       <label htmlFor={id} className="text-sm font-medium">{label}</label>
@@ -199,31 +203,31 @@ function StartForm({ faceScanId, createFaceScan, profile }) {
   );
 
   if (leaving) {
-    return <VivaScoreHopScreen title="Opening your face scan…" text="Hold your phone at eye level in good, even light. You'll come straight back here when it's done." />;
+    return <VivaScoreHopScreen title={s("opening")} text={s("openingHint")} />;
   }
 
   return (
     <form onSubmit={start} noValidate className="space-y-4">
       <div>
-        <h2 className="text-lg font-semibold">Facial health scan</h2>
+        <h2 className="text-lg font-semibold">{s("title")}</h2>
         <p className="mt-1 text-sm text-muted-foreground">
-          A one-minute camera scan of your face measures your pulse and blood pressure. Use good, even light, hold still and keep your face in the frame.
+          {s("intro")}
         </p>
       </div>
 
       <div className="grid grid-cols-3 gap-3">
-        {numField("vs-age", "ageInYears", "Age", 13, 120)}
-        {numField("vs-height", "heightInCm", "Height (cm)", 120, 220)}
-        {numField("vs-weight", "weightInKg", "Weight (kg)", 30, 300)}
+        {numField("vs-age", "ageInYears", s("age"), 13, 120)}
+        {numField("vs-height", "heightInCm", s("height"), 120, 220)}
+        {numField("vs-weight", "weightInKg", s("weight"), 30, 300)}
       </div>
 
       <fieldset>
-        <legend className="text-sm font-medium">Sex assigned at birth</legend>
+        <legend className="text-sm font-medium">{s("sex")}</legend>
         <div className="mt-1 flex gap-6">
           {["female", "male"].map((g) => (
             <label key={g} className="flex items-center gap-2 text-sm">
               <input type="radio" name="vs-gender" value={g} checked={form.gender === g} onChange={set("gender")} />
-              {g === "female" ? "Female" : "Male"}
+              {s(g)}
             </label>
           ))}
         </div>
@@ -231,30 +235,30 @@ function StartForm({ faceScanId, createFaceScan, profile }) {
       </fieldset>
 
       <label className="flex items-center gap-2 text-sm">
-        <input type="checkbox" checked={form.smoking} onChange={set("smoking")} /> Do you smoke?
+        <input type="checkbox" checked={form.smoking} onChange={set("smoking")} /> {s("smoke")}
       </label>
       <label className="flex items-center gap-2 text-sm">
         <input type="checkbox" checked={form.bloodPressureMedication} onChange={set("bloodPressureMedication")} />
-        Do you take blood-pressure medication?
+        {s("bpMeds")}
       </label>
       <div>
-        <label htmlFor="vs-diabetes" className="text-sm font-medium">Diabetes</label>
+        <label htmlFor="vs-diabetes" className="text-sm font-medium">{s("diabetes")}</label>
         <select id="vs-diabetes" className={input} value={form.diabetes} onChange={set("diabetes")}>
-          <option value="no">No</option>
-          <option value="type1">Type 1</option>
-          <option value="type2">Type 2</option>
+          <option value="no">{s("no")}</option>
+          <option value="type1">{s("type1")}</option>
+          <option value="type2">{s("type2")}</option>
         </select>
       </div>
 
       <div role="status" aria-live="polite" className="text-sm">
-        {limitLine && <p>Your next scan is available from {limitLine}</p>}
+        {limitLine && <p>{s("nextScan", { when: limitLine })}</p>}
         {notice && (
           <div className="rounded-md bg-muted p-3">
-            <p>{notice.text}</p>
-            {notice.next && <p className="mt-1">Your next scan is available from {notice.next}</p>}
+            <p>{s(notice.key)}</p>
+            {notice.next && <p className="mt-1">{s("nextScan", { when: notice.next })}</p>}
             {notice.link && (
               <a href={notice.link} target="_blank" rel="noopener noreferrer" className="mt-2 inline-block font-medium text-primary underline">
-                Open the app in its own tab
+                {s("openOwnTab")}
               </a>
             )}
           </div>
@@ -262,7 +266,7 @@ function StartForm({ faceScanId, createFaceScan, profile }) {
       </div>
 
       <Button type="submit" className="w-full" disabled={busy || !!limitLine}>
-        {busy ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" />Starting…</> : "Start face scan"}
+        {busy ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" />{s("starting")}</> : s("start")}
       </Button>
     </form>
   );
@@ -271,6 +275,7 @@ function StartForm({ faceScanId, createFaceScan, profile }) {
 // ---------- after coming back from VivaScore ----------
 
 function Finishing({ faceScanId, onComplete }) {
+  const s = useScanText();
   const [state, setState] = useState("saving"); // saving | slow | error
   const check = useRef(null);
   const onCompleteRef = useRef(onComplete);
@@ -334,18 +339,18 @@ function Finishing({ faceScanId, onComplete }) {
   return (
     <div role="status" aria-live="polite" className="space-y-3 text-sm">
       {state === "saving" && (
-        <VivaScoreHopScreen title="Scan complete" text="Saving your pulse and blood pressure…" />
+        <VivaScoreHopScreen title={s("complete")} text={s("saving")} />
       )}
       {state === "slow" && (
         <>
-          <p>Your new readings may take a few minutes to appear.</p>
-          <Button type="button" variant="outline" onClick={run}>Check again</Button>
+          <p>{s("slow")}</p>
+          <Button type="button" variant="outline" onClick={run}>{s("checkAgain")}</Button>
         </>
       )}
       {state === "error" && (
         <>
-          <p role="alert">We couldn't load your readings. Please try again.</p>
-          <Button type="button" variant="outline" onClick={run}>Try again</Button>
+          <p role="alert">{s("loadFail")}</p>
+          <Button type="button" variant="outline" onClick={run}>{s("tryAgain")}</Button>
         </>
       )}
     </div>

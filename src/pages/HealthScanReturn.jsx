@@ -3,10 +3,12 @@
 // Makes no API call: it records the outcome and goes back to /scan, where VivaScoreStep saves the readings.
 import React, { useEffect, useRef, useState } from "react";
 import { VivaScoreHopScreen } from "@/components/health/VivaScoreStep";
+import { useScanText } from "@/components/health/scanStrings";
 
+// Values are scanStrings keys, shown in the app's language.
 const HINTS = {
-  CAMERA_ERROR: "Check that this site may use the camera and that no other app is using it.",
-  LOW_SNR: "Try again in good, even light and hold still.",
+  CAMERA_ERROR: "hintCamera",
+  LOW_SNR: "hintLight",
 };
 
 function readOutcome() {
@@ -16,6 +18,7 @@ function readOutcome() {
 
 export default function HealthScanReturn() {
   const [outcome] = useState(readOutcome); // read before anything else
+  const s = useScanText();
   const done = useRef(false);
 
   useEffect(() => {
@@ -36,18 +39,18 @@ export default function HealthScanReturn() {
   }, [outcome]);
 
   if (outcome.success) {
-    return <VivaScoreHopScreen title="Scan complete" text="Taking you back to your results…" />;
+    return <VivaScoreHopScreen title={s("complete")} text={s("returning")} />;
   }
   const hint = outcome.errorCode ? HINTS[outcome.errorCode] : null;
   return (
     <main className="mx-auto max-w-lg p-6">
-      <h1 className="text-2xl font-semibold">Face scan</h1>
+      <h1 className="text-2xl font-semibold">{s("faceScan")}</h1>
       <div role="alert" className="mt-4">
-        <p>The scan wasn't completed. Please try again.</p>
-        {hint && <p className="mt-2 text-muted-foreground">{hint}</p>}
+        <p>{s("notCompleted")}</p>
+        {hint && <p className="mt-2 text-muted-foreground">{s(hint)}</p>}
       </div>
       <a href="/scan" className="mt-6 inline-block rounded-md bg-primary px-4 py-3 font-medium text-primary-foreground">
-        Back to the scan
+        {s("backToScan")}
       </a>
     </main>
   );
