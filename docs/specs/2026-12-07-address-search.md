@@ -57,3 +57,14 @@ address: {
 - Add a line to the Privacy policy saying we store your address and pin for deliveries and visits, and that suggestions and maps come from Google Maps (or OpenStreetMap).
 - Include the address in the member's data export.
 
+## 6. Languages
+All labels, buttons, hints and messages go in all five locale files (en, zu, xh, sn, af), using the same draft-translation rules as before. Street names stay as they come from the map provider.
+
+## Do not
+- Do not edit `base44/functions/vivascore/entry.ts`, `src/components/health/VivaScoreStep.jsx`, `src/pages/HealthScanReturn.jsx` or `src/components/health/scanStrings.js`.
+- Do not change AppSwitch values. Do not delete records.
+
+## When done, reply with
+- The list of address fields you found, and which now use AddressInput.
+- Files added and changed.
+- Confirmation that the OpenStreetMap fallback works now: type "12 Long Street, Cape Town" and pick a suggestion.
