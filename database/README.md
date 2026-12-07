@@ -9,6 +9,7 @@ This folder holds the data model for Peoples as a standalone PostgreSQL database
 | [`erd/peoples-erd-overview.svg`](erd/peoples-erd-overview.svg) | One-page overview: tables and links only, grouped by area |
 | [`erd/erd.mmd`](erd/erd.mmd) | The same ERD in Mermaid, which GitHub renders in the browser |
 | [`tools/gen_erd.py`](tools/gen_erd.py) | Regenerates the diagrams from a live database, so they always match `schema.sql` |
+| [`local/`](local) | **Run it on your own Windows computer with the app's live data:** setup script, exporter, loader and ready-made queries. Start with [`local/README.md`](local/README.md). |
 
 ## The model in six areas
 
