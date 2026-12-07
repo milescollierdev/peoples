@@ -10,3 +10,4 @@ Peoples has regular security reviews of the app and its backend functions. Detai
 - 2026-12-07: second security round
 - 2026-12-07: plan the VivaScore test-setting clean-up
 - 2026-12-07: patch the zod vulnerability
+- 2026-12-07: require sign-in for face-scan analysis
