@@ -12,3 +12,4 @@ Peoples has regular security reviews of the app and its backend functions. Detai
 - 2026-12-07: patch the zod vulnerability
 - 2026-12-07: require sign-in for face-scan analysis
 - 2026-12-07: harden the Nurse ID lookup against spoofed IPs
+- 2026-12-07: accept the public Nurse ID lookup by design
