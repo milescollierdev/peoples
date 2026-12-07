@@ -51,3 +51,9 @@ address: {
 - Only the member, and staff working on that member's consultation or delivery (via careDesk), may read it. Follow the existing RLS pattern.
 - Nurses and pharmacy screens show the address text, the directions and a small map with the pin. Add an "Open in Google Maps" link (`https://www.google.com/maps/search/?api=1&query=LAT,LNG`) so drivers or nurses can navigate.
 
+## 5. Privacy (POPIA)
+- The address is personal information. Only ask for it where it is needed.
+- Ask for location only when the member taps "Use my current location", never on page load.
+- Add a line to the Privacy policy saying we store your address and pin for deliveries and visits, and that suggestions and maps come from Google Maps (or OpenStreetMap).
+- Include the address in the member's data export.
+
