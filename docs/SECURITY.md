@@ -14,3 +14,4 @@ Peoples has regular security reviews of the app and its backend functions. Detai
 - 2026-12-07: harden the Nurse ID lookup against spoofed IPs
 - 2026-12-07: accept the public Nurse ID lookup by design
 - 2026-12-07: list the go-live security items
+- 2026-12-07: third security round
