@@ -414,7 +414,28 @@
         updated_by_id: userRef(s.updated_by), created_at: ts(s.created_date), updated_at: ts(s.updated_at) || ts(s.updated_date) });
     }
 
-    // Only one default address per member and kind (already true: one per member).
+    // Values the database requires to be unique: keep the first, report the rest.
+    const UNIQUE = {
+      app_user: [(r) => r.email?.toLowerCase()], staff_member: [(r) => r.staff_code, (r) => r.email?.toLowerCase(), (r) => r.user_id],
+      member_profile: [(r) => r.id_number, (r) => r.nsfas_number], health_plan: [(r) => r.tier],
+      membership: [(r) => r.member_number, (r) => (r.status === "active" ? r.user_id : null)],
+      payment_intent: [(r) => r.pf_payment_id], consultation: [(r) => r.room_code],
+      medicine_order: [(r) => r.order_number], sick_note: [(r) => r.verification_code],
+      vivascore_profile: [(r) => r.user_id + "|" + r.environment, (r) => r.environment + "|" + r.profile_id],
+    };
+    for (const [table, keys] of Object.entries(UNIQUE)) {
+      if (!T[table]) continue;
+      keys.forEach((key, k) => {
+        const seen = new Set();
+        T[table] = T[table].filter((row) => {
+          const v = key(row);
+          if (v === null || v === undefined) return true;
+          if (!seen.has(v)) { seen.add(v); return true; }
+          skip(table, row.id ?? null, `duplicate value for a field that must be unique (check ${k + 1}); left out`);
+          return false;
+        });
+      });
+    }
     return T;
   }
 
