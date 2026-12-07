@@ -18,3 +18,20 @@ English means South African English (keep the existing SA English rules for the 
 - `extra_languages` stays the on/off gate. When it is off, the app is English only and the picker is not shown. It is on now.
 - Fallback: if a string has no translation, show the English string. Never show a raw key such as `profile.title`.
 
+## 2. One-time language picker (first visit, before sign-in)
+- Before anything else, check for a saved language choice:
+  1. The signed-in user's `preferred_language`, if signed in.
+  2. Otherwise browser storage key `peoples.lang`. Wrap every read and write in try/catch, because storage can be blocked.
+- If neither is set, show a full-screen "Choose your language" screen before the sign-in page:
+  - Use the Peoples logo, the five options as large tappable cards in the order above, and a Continue button.
+  - Show the heading in all five languages so anyone can read it, e.g. "Khetha ulimi · Khetha ulwimi · Sarudza mutauro · Choose your language · Kies jou taal". Check these phrases as part of the translation work.
+  - Preselect English if the browser language is English or unknown. Preselect Afrikaans if the browser language starts with `af`, isiZulu if `zu`, isiXhosa if `xh`, chiShona if `sn`.
+- On Continue:
+  - Save to `peoples.lang` and apply the language at once.
+  - Go on to `/sign-in` (keep any `?as=nurse` or return path the visitor came with).
+- Show it only once per device:
+  - After a choice is saved, never show it again on that device.
+  - A signed-in user whose profile already has `preferred_language` never sees it, on any device.
+- The picker must also cover our own `/sign-in` page (Member and Nurse tabs) and signed-in users who have never chosen.
+- Note: Base44's own "Welcome to Peoples" platform login page (shown while the app is Private) is outside our code. Do not try to change it.
+
