@@ -1,0 +1,427 @@
+erDiagram
+    app_user ||--o| member_profile : "user_id"
+    app_user ||--o{ address : "user_id"
+    app_user |o--o| staff_member : "user_id"
+    staff_member ||--o{ staff_shift : "staff_id"
+    health_plan ||--o{ health_plan_feature : "plan_id"
+    health_plan ||--o{ membership : "plan_id"
+    app_user ||--o{ membership : "user_id"
+    app_user ||--o{ payment_method : "user_id"
+    health_plan ||--o{ payment_intent : "plan_id"
+    app_user ||--o{ payment_intent : "user_id"
+    app_user ||--o{ face_scan : "user_id"
+    face_scan ||--o{ face_scan_result : "face_scan_id"
+    face_scan ||--o{ face_scan_observation : "face_scan_id"
+    face_scan ||--o{ face_scan_indicator : "face_scan_id"
+    app_user ||--o{ vivascore_profile : "user_id"
+    vivascore_profile ||--o{ vivascore_observation_cache : "profile_id"
+    face_scan |o--o{ symptom_session : "face_scan_id"
+    app_user ||--o{ symptom_session : "user_id"
+    symptom_session ||--o{ symptom_message : "session_id"
+    symptom_session ||--o{ symptom_possible_condition : "session_id"
+    symptom_session ||--o{ symptom_red_flag : "session_id"
+    symptom_session |o--o{ consultation : "symptom_session_id"
+    staff_member |o--o{ consultation : "nurse_id"
+    app_user ||--o{ consultation : "member_id"
+    staff_member |o--o{ referral : "referred_by_id"
+    consultation ||--o| referral : "consultation_id"
+    app_user |o--o{ consult_message : "sender_user_id"
+    consultation ||--o{ consult_message : "consultation_id"
+    staff_member |o--o{ prescription : "issued_by_staff_id"
+    app_user ||--o{ prescription : "member_id"
+    consultation |o--o{ prescription : "consultation_id"
+    prescription ||--o{ prescription_item : "prescription_id"
+    staff_member |o--o{ sick_note : "issued_by_staff_id"
+    app_user ||--o{ sick_note : "member_id"
+    consultation ||--o{ sick_note : "consultation_id"
+    app_user ||--o{ visit_rating : "member_id"
+    consultation ||--o| visit_rating : "consultation_id"
+    consultation |o--o{ trial : "consultation_id"
+    symptom_session |o--o{ trial : "symptom_session_id"
+    face_scan |o--o{ trial : "face_scan_id"
+    app_user ||--o| trial : "user_id"
+    address |o--o{ medicine_order : "delivery_address_id"
+    app_user ||--o{ medicine_order : "member_id"
+    prescription ||--o{ medicine_order : "prescription_id"
+    medicine_order ||--o{ medicine_order_event : "order_id"
+    app_user ||--o{ medication_reminder : "member_id"
+    prescription ||--o{ medication_reminder : "prescription_id"
+    medication_reminder ||--o{ medication_reminder_time : "reminder_id"
+    medication_reminder ||--o{ medication_dose_log : "reminder_id"
+    app_user ||--o{ consent_record : "user_id"
+    app_user |o--o{ data_request : "handled_by_id"
+    app_user |o--o{ data_request : "user_id"
+    consultation |o--o{ staff_access_log : "consultation_id"
+    staff_member |o--o{ staff_access_log : "staff_id"
+    app_user |o--o{ app_switch : "updated_by_id"
+    app_user {
+        uuid id PK
+        text email
+        text full_name
+        user_role role
+        app_language preferred_language
+    }
+    member_profile {
+        uuid user_id PK
+        text phone
+        text id_number
+        text nsfas_number
+        date date_of_birth
+        sex_at_birth sex_at_birth
+        smallint height_cm
+        smallint weight_kg
+        boolean smoker
+        boolean takes_bp_medication
+        diabetes_status diabetes
+        boolean low_data_mode
+        boolean email_visit_notices
+    }
+    address {
+        uuid id PK
+        uuid user_id FK
+        address_kind kind
+        text formatted
+        text street
+        text unit
+        text suburb
+        text city
+        text province
+        text postal_code
+        char country
+        numeric lat
+        numeric lng
+        text place_id
+        map_provider provider
+        text directions
+        boolean is_default
+    }
+    staff_member {
+        uuid id PK
+        uuid user_id FK
+        text staff_code
+        text full_name
+        text email
+        text title
+        boolean active
+        boolean may_prescribe
+        timestamptz last_sign_in_at
+    }
+    staff_shift {
+        uuid id PK
+        uuid staff_id FK
+        timestamptz starts_at
+        timestamptz ends_at
+        text note
+    }
+    sign_in_attempt {
+        uuid id PK
+        text kind
+        text key
+        timestamptz at
+    }
+    health_plan {
+        uuid id PK
+        text name
+        plan_tier tier
+        text tagline
+        numeric price_monthly
+        char currency
+        boolean includes_scan
+        boolean includes_symptom_agent
+        boolean includes_video_consult
+        boolean includes_delivery
+        smallint consult_credits
+        boolean highlighted
+        smallint sort_order
+    }
+    health_plan_feature {
+        uuid id PK
+        uuid plan_id FK
+        smallint position
+        text feature
+    }
+    membership {
+        uuid id PK
+        uuid user_id FK
+        uuid plan_id FK
+        text plan_name
+        plan_tier tier
+        numeric price_monthly
+        char currency
+        membership_status status
+        text member_number
+        date started_on
+        date next_billing_on
+        smallint consult_credits
+    }
+    payment_method {
+        uuid id PK
+        uuid user_id FK
+        payment_method_kind kind
+        text label
+        card_type card_type
+        text brand
+        char last4
+        text holder
+        boolean is_default
+    }
+    payment_intent {
+        uuid id PK
+        uuid user_id FK
+        uuid plan_id FK
+        numeric amount
+        char currency
+        payment_status status
+        text pf_payment_id
+        text token
+        timestamptz paid_at
+    }
+    face_scan {
+        uuid id PK
+        uuid user_id FK
+        text image_uri
+        verification_status verification_status
+        numeric identity_confidence
+        boolean same_person
+        text photo_quality
+        numeric health_score
+        text summary
+        smallint bp_systolic
+        smallint bp_diastolic
+        smallint pulse_rate
+        numeric temperature_c
+        vitals_source vitals_source
+        timestamptz measured_at
+    }
+    face_scan_result {
+        uuid id PK
+        uuid face_scan_id FK
+        text type
+        text name
+        text value
+        text status
+        timestamptz observed_at
+    }
+    face_scan_observation {
+        uuid id PK
+        uuid face_scan_id FK
+        text area
+        text finding
+        finding_severity severity
+    }
+    face_scan_indicator {
+        uuid id PK
+        uuid face_scan_id FK
+        text label
+        numeric score
+        text note
+    }
+    vivascore_profile {
+        uuid id PK
+        uuid user_id FK
+        vivascore_environment environment
+        text profile_id
+        integer obs_generation
+    }
+    vivascore_observation_cache {
+        text cache_key PK
+        uuid profile_id FK
+        text language
+        integer generation
+        timestamptz fetched_at
+        jsonb payload
+    }
+    symptom_session {
+        uuid id PK
+        uuid user_id FK
+        uuid face_scan_id FK
+        text primary_symptom
+        text ai_summary
+        triage_urgency urgency
+        text recommended_action
+        boolean ready_for_consult
+        session_status status
+    }
+    symptom_message {
+        uuid id PK
+        uuid session_id FK
+        integer position
+        chat_role role
+        text content
+    }
+    symptom_possible_condition {
+        uuid id PK
+        uuid session_id FK
+        text condition
+        text basis
+    }
+    symptom_red_flag {
+        uuid id PK
+        uuid session_id FK
+        text flag
+    }
+    consultation {
+        uuid id PK
+        uuid member_id FK
+        uuid nurse_id FK
+        uuid symptom_session_id FK
+        timestamptz scheduled_at
+        smallint duration_minutes
+        consultation_status status
+        text room_code
+        text video_room
+        text nurse_name
+        text nurse_title
+        timestamptz member_joined_at
+        timestamptz went_live_at
+        timestamptz reminder_sent_at
+        timestamptz booking_notice_at
+        text summary
+        text care_notes
+        boolean emergency_referral
+        timestamptz emergency_referral_at
+    }
+    referral {
+        uuid id PK
+        uuid consultation_id FK
+        referral_type type
+        referral_urgency urgency
+        text reason
+        text facility
+        uuid referred_by_id FK
+        timestamptz referred_at
+    }
+    consult_message {
+        uuid id PK
+        uuid consultation_id FK
+        uuid sender_user_id FK
+        message_sender_role sender_role
+        text sender_name
+        text body
+    }
+    prescription {
+        uuid id PK
+        uuid consultation_id FK
+        uuid member_id FK
+        uuid issued_by_staff_id FK
+        text issued_by_name
+        timestamptz issued_on
+        prescription_status status
+        text notes
+    }
+    prescription_item {
+        uuid id PK
+        uuid prescription_id FK
+        text name
+        text strength
+        text dosage
+        smallint quantity
+    }
+    sick_note {
+        uuid id PK
+        uuid consultation_id FK
+        uuid member_id FK
+        uuid issued_by_staff_id FK
+        text issued_by_name
+        text issued_by_title
+        date from_date
+        date to_date
+        text reason
+        date fit_to_return
+        text verification_code
+        timestamptz issued_at
+    }
+    visit_rating {
+        uuid id PK
+        uuid consultation_id FK
+        uuid member_id FK
+        smallint stars
+        text comment
+    }
+    trial {
+        uuid id PK
+        uuid user_id FK
+        uuid face_scan_id FK
+        uuid symptom_session_id FK
+        uuid consultation_id FK
+        boolean consult_used
+    }
+    medicine_order {
+        uuid id PK
+        uuid prescription_id FK
+        uuid member_id FK
+        text order_number
+        text pharmacy_name
+        text courier_name
+        text tracking_number
+        text delivery_formatted
+        text delivery_unit
+        text delivery_directions
+        numeric delivery_lat
+        numeric delivery_lng
+        uuid delivery_address_id FK
+        smallint total_items
+    }
+    medicine_order_event {
+        uuid id PK
+        uuid order_id FK
+        text label
+        text detail
+        timestamptz at
+    }
+    medication_reminder {
+        uuid id PK
+        uuid prescription_id FK
+        uuid member_id FK
+        text medicine_name
+        date start_date
+        date end_date
+        boolean active
+        text notes
+    }
+    medication_reminder_time {
+        uuid id PK
+        uuid reminder_id FK
+        time time_of_day
+    }
+    medication_dose_log {
+        uuid id PK
+        uuid reminder_id FK
+        timestamptz scheduled_for
+        timestamptz taken_at
+        dose_status status
+    }
+    consent_record {
+        uuid id PK
+        uuid user_id FK
+        consent_type consent_type
+        text version
+        boolean accepted
+        timestamptz accepted_at
+        app_language language
+    }
+    data_request {
+        uuid id PK
+        uuid user_id FK
+        text user_email
+        data_request_type type
+        data_request_status status
+        text note
+        uuid handled_by_id FK
+        timestamptz handled_at
+    }
+    staff_access_log {
+        uuid id PK
+        uuid staff_id FK
+        text staff_email
+        text action
+        uuid consultation_id FK
+        timestamptz at
+    }
+    app_switch {
+        text key PK
+        boolean is_on
+        text label
+        text description
+        uuid updated_by_id FK
+    }
