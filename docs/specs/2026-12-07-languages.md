@@ -43,3 +43,10 @@ English means South African English (keep the existing SA English rules for the 
   - If the profile has one, it wins, and update `peoples.lang` to match.
 - Nurses: store the same field on their own record and apply it in the nurse portal.
 
+## 4. Change language in Profile
+- Member Profile page: add a "Language" row in the settings area.
+  - Tapping it opens the same five options, with a tick on the current one.
+  - Changing it applies at once with no reload, saves to the profile and updates `peoples.lang`.
+  - Show a short toast in the new language, e.g. "Language changed".
+- Nurse portal: add the same Language option in the nurse's account or settings menu.
+
