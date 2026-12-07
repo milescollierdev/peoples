@@ -41,6 +41,14 @@ src/
   components/health/scanStrings.js       Face-scan wording in five languages
   pages/HealthScanReturn.jsx             Where the scan returns to
   locales/                               App translations (where included)
+database/
+  schema.sql      PostgreSQL schema: 38 tables, 27 enum types, constraints and triggers
+  erd/            Entity-relationship diagrams (SVG, PNG and Mermaid)
+api/
+  src/dto/        DTOs: validated request and response shapes for every table
+  src/            REST API (Fastify): 108 endpoints that save and load the app's data
+  openapi.json    The API contract, generated from the DTOs
+  test/           Integration tests against a real PostgreSQL database
 docs/
   specs/          Dated build specs: one per feature, in the order they were built
   ARCHITECTURE.md How the pieces fit together
