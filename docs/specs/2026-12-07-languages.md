@@ -50,3 +50,29 @@ English means South African English (keep the existing SA English rules for the 
   - Show a short toast in the new language, e.g. "Language changed".
 - Nurse portal: add the same Language option in the nurse's account or settings menu.
 
+## 5. What gets translated
+- All member-facing screens: navigation, home, booking, visits, cards, Profile, plans, chatbot UI, health score labels, errors, toasts and empty states.
+- The nurse portal screens.
+- Chatbot replies: tell the model to reply in the user's chosen language. For `en`, keep South African English. If the user writes in a different language, reply in the language they wrote in.
+- Consent and legal text (POPIA consent, wearable data consent, terms, privacy notice):
+  - Show the translated version.
+  - Add a line under it, in that language, saying the English version is the binding version, with a "Read in English" link that shows the English text.
+  - Keep consent records exactly as they are (what was agreed and when). Also record which language was shown.
+- Emails stay English for now. Do not change the email templates.
+- Admin-only pages stay English.
+- Translations: write natural, plain, everyday wording, not word-for-word. Keep medical words simple. Add a comment at the top of each new locale file: `// Draft translation: needs review by a first-language speaker before launch.`
+
+## 6. Do not touch
+Do not edit these files in any way:
+- `base44/functions/vivascore/entry.ts`
+- `src/components/health/VivaScoreStep.jsx`
+- `src/pages/HealthScanReturn.jsx`
+
+If those files contain user-facing text that should be translated, list the strings in your reply. The owner's developer will wire them up.
+
+Do not change any AppSwitch values. Do not delete any records.
+
+## 7. When done, reply with
+- The files you changed or added.
+- How the first-visit check decides whether to show the picker.
+- Any screens or strings still in English only.
