@@ -210,7 +210,9 @@
       if (f.vitals_source && f.vitals_source !== "vivascore") skip("FaceScan", f.id, `vitals_source "${f.vitals_source}" kept as empty (not a VivaScore scan)`);
       add("face_scan", { ...audit(f), user_id: user, image_uri: str(f.image_uri, 1000),
         verification_status: pick("FaceScan", f.id, "verification_status", f.verification_status, ENUMS.verification),
-        identity_confidence: inRange("FaceScan", f.id, "identity_confidence", num(f.identity_confidence), 0, 1),
+        // Base44 stores this as a percentage (e.g. 85); the database uses 0-1.
+        identity_confidence: inRange("FaceScan", f.id, "identity_confidence",
+          num(f.identity_confidence) !== null && num(f.identity_confidence) > 1 ? num(f.identity_confidence) / 100 : num(f.identity_confidence), 0, 1),
         same_person: bool(f.same_person), photo_quality: str(f.photo_quality, 40),
         health_score: num(f.vivascore_health_score?.score) ?? num(f.health_score), summary: str(f.summary, 4000),
         bp_systolic: int(v.blood_pressure_systolic), bp_diastolic: int(v.blood_pressure_diastolic),
@@ -275,7 +277,8 @@
     const consultIds = new Set(), consultMember = new Map();
     for (const c of all("Consultation")) {
       const member = owner(c, "member_id", "user_id"), at = ts(c.scheduled_at);
-      if (!uuid(c.id) || !member || !at) { skip("Consultation", c.id, "missing member or scheduled time"); continue; }
+      if (!uuid(c.id) || !at) { skip("Consultation", c.id, "no scheduled time"); continue; }
+      if (!member) { skip("Consultation", c.id, "belongs to an account that no longer exists; left out"); continue; }
       const dur = int(c.duration_minutes);
       const session = uuid(c.session_id || c.symptom_session_id);
       consultIds.add(uuid(c.id)); consultMember.set(uuid(c.id), member);
