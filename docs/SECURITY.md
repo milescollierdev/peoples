@@ -7,3 +7,4 @@ Peoples has regular security reviews of the app and its backend functions. Detai
 - 2026-12-04: protect backend functions
 - 2026-12-04: fix static-analysis findings
 - 2026-12-04: update vulnerable dependencies
+- 2026-12-07: second security round
