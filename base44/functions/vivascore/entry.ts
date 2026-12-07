@@ -16,8 +16,7 @@
 //   VIVASCORE_PROD_API_KEY / VIVASCORE_PROD_API_SECRET / VIVASCORE_PROD_REGION (ZA|GB|US)   (production only)
 //   VIVASCORE_RETURN_URL          https://<your app>/HealthScanReturn   (no "?" part)
 //   VIVASCORE_DEFAULT_LANGUAGE    optional, default en-ZA
-//   VIVASCORE_EXTRA_RETURN_HOSTS  optional, comma-separated extra hosts the scan may return to
-//                                 (peopleshealth.app and www.peopleshealth.app are always allowed)
+// The scan may return to the VIVASCORE_RETURN_URL host, peopleshealth.app or www.peopleshealth.app.
 //
 // Entities (service role only, users must not be able to read or write them):
 //   VivaScoreProfile           { user_id, environment, profile_id, obs_generation }
@@ -161,12 +160,7 @@ function loadConfig(): Config {
   const region = env === "uat" ? "UAT" : get("VIVASCORE_PROD_REGION").toUpperCase();
   if (env === "production" && !["ZA", "GB", "US"].includes(region)) throw configProblem("VIVASCORE_PROD_REGION");
 
-  // Test-only override (points every base URL at the pack's upstream mock). Never in production.
-  const testUpstream = get("VIVASCORE_TEST_UPSTREAM");
-  if (testUpstream && env === "production") throw configProblem("VIVASCORE_TEST_UPSTREAM (not allowed in production)");
-  const bases = testUpstream
-    ? { auth: testUpstream, healthScan: testUpstream, observations: testUpstream }
-    : ENDPOINTS[region];
+  const bases = ENDPOINTS[region];
   if (!bases) throw configProblem("VIVASCORE_PROD_REGION");
 
   const returnUrl = get("VIVASCORE_RETURN_URL");
@@ -419,8 +413,7 @@ function callbackFor(cfg: Config, returnOrigin: unknown): string {
     const o = new URL(returnOrigin);
     if (o.protocol !== "https:" || o.port || o.pathname !== "/" || o.search || o.hash || o.username) return cfg.returnUrl;
     const configured = new URL(cfg.returnUrl);
-    const extra = readSecret("VIVASCORE_EXTRA_RETURN_HOSTS").split(",").map((h) => h.trim().toLowerCase()).filter(Boolean);
-    const allowed = new Set([configured.hostname.toLowerCase(), ...ALWAYS_ALLOWED_RETURN_HOSTS, ...extra]);
+    const allowed = new Set([configured.hostname.toLowerCase(), ...ALWAYS_ALLOWED_RETURN_HOSTS]);
     if (!allowed.has(o.hostname.toLowerCase())) return cfg.returnUrl;
     return `https://${o.hostname.toLowerCase()}${configured.pathname}`;
   } catch {
