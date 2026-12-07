@@ -25,3 +25,16 @@ Every one of them must use the new component below. Report the list in your repl
 - **Low-data mode:** don't load the map automatically. Show a "Show map" button. Suggestions still work.
 - **Fallback:** if the map or suggestions fail to load, the member can still type the full address by hand and save it.
 
+## 3. Map provider: Google first, free fallback for the demo
+- **Google**, once the secret `GOOGLE_MAPS_BROWSER_KEY` is set:
+  - use the Maps JavaScript API with the Places API (New) autocomplete suggestions;
+  - use session tokens so one search and pick counts as one session;
+  - use the Geocoding API for reverse lookups.
+  - The key reaches the browser through a small backend function, `mapsConfig`. It returns `{ provider: "google", key }` to signed-in users and `{ provider: "osm" }` when no key is set. Never hard-code the key.
+- **OpenStreetMap fallback** while no Google key exists, so the demo works today:
+  - suggestions and reverse lookups from Photon (`https://photon.komoot.io/api/`), limited to South Africa (`bbox` for SA, or filter `countrycode == "ZA"`);
+  - map with Leaflet and OSM tiles, with the "© OpenStreetMap contributors" attribution shown on the map;
+  - keep the calls light (debounce, no calls on every keystroke under 3 characters).
+- Both providers sit behind the same component, so swapping needs no other change.
+- Show the provider in the admin Integrations page: "Maps: Google (active)" or "Maps: OpenStreetMap (no Google key yet)".
+
