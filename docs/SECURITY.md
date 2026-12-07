@@ -16,3 +16,4 @@ Peoples has regular security reviews of the app and its backend functions. Detai
 - 2026-12-07: list the go-live security items
 - 2026-12-07: third security round
 - 2026-12-07: enforce paid tiers server-side and close five smaller findings
+- 2026-12-07: confirm the go-live security items
