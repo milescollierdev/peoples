@@ -10,7 +10,7 @@
 #   3. adds a "peoples-db" connector to the Claude desktop app's settings
 #      (a backup of the old settings file is kept next to it)
 # You type your PostgreSQL password once; it isn't saved anywhere.
-# Afterwards: fully quit the Claude app (system tray icon > Quit) and open it again.
+# QUIT the Claude app first (system tray icon > Quit), run this, then open Claude again.
 # =============================================================================
 $ErrorActionPreference = "Stop"
 
@@ -108,7 +108,15 @@ try {
 
 # 5. Add the connector to the Claude desktop app's settings
 Step "Adding the peoples-db connector to the Claude app"
+while (Get-Process -Name "Claude" -ErrorAction SilentlyContinue) {
+  Write-Host "Claude is still open. Quit it now (right-click the Claude icon by the clock > Quit)." -ForegroundColor Yellow
+  Read-Host "Then press Enter here"
+}
 $targets = @(Join-Path $env:APPDATA "Claude\claude_desktop_config.json")
+# Newer Claude apps keep their settings under %LOCALAPPDATA%\Claude-Data\<id>\
+Get-ChildItem (Join-Path $env:LOCALAPPDATA "Claude-Data") -Directory -ErrorAction SilentlyContinue |
+  Where-Object { Test-Path (Join-Path $_.FullName "claude_desktop_config.json") } |
+  ForEach-Object { $targets += Join-Path $_.FullName "claude_desktop_config.json" }
 # Microsoft Store installs keep their settings in a separate folder
 Get-ChildItem (Join-Path $env:LOCALAPPDATA "Packages") -Directory -Filter "Claude_*" -ErrorAction SilentlyContinue |
   ForEach-Object { $targets += Join-Path $_.FullName "LocalCache\Roaming\Claude\claude_desktop_config.json" }
