@@ -33,7 +33,7 @@ $bstr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
 $env:PGPASSWORD = [Runtime.InteropServices.Marshal]::PtrToStringAuto($bstr)
 [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($bstr)
 $env:PGCLIENTENCODING = "UTF8"
-$common = @("-h", "localhost", "-U", "postgres", "-v", "ON_ERROR_STOP=1", "-q")
+$common = @("-h", "localhost", "-U", "postgres", "-v", "ON_ERROR_STOP=1", "-q", "-P", "pager=off")
 
 try {
   & $psql.FullName @common -d postgres -tAc "SELECT 1" | Out-Null
