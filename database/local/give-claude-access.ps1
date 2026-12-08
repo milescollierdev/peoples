@@ -55,6 +55,12 @@ $readerPw = -join ($bytes | ForEach-Object { $chars[$_ % $chars.Length] })
 
 $sql = @'
 SET lock_timeout = '10s';
+-- A pgAdmin Query Tool tab left with an unfinished (uncommitted) transaction
+-- blocks creating logins. End any such idle, unfinished sessions first.
+SELECT count(pg_terminate_backend(pid)) AS ended_stuck_sessions
+  FROM pg_stat_activity
+ WHERE state LIKE 'idle in transaction%' AND pid <> pg_backend_pid();
+SELECT pg_sleep(1);
 DO $$ BEGIN
   IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'claude_reader') THEN
     CREATE ROLE claude_reader LOGIN;
@@ -73,7 +79,7 @@ try {
   $sqlFile = Join-Path $env:TEMP "peoples-claude-reader.sql"
   [IO.File]::WriteAllText($sqlFile, $sql, (New-Object System.Text.UTF8Encoding($false)))
   Write-Host "Signing in to PostgreSQL..."
-  & $psql.FullName -h localhost -U postgres -d peoples -w -v ON_ERROR_STOP=1 -q -P pager=off -f $sqlFile
+  & $psql.FullName -h localhost -U postgres -d peoples -w -v ON_ERROR_STOP=1 -q -t -P pager=off -f $sqlFile | Out-Null
   $code = $LASTEXITCODE
   Remove-Item $sqlFile -ErrorAction SilentlyContinue
   if ($code -ne 0) { Fail "Couldn't create the login (see the message above). Usually a wrong password, or pgAdmin is busy: close pgAdmin and run this again." }
