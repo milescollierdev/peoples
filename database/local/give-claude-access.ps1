@@ -54,6 +54,7 @@ $rng.GetBytes($bytes)
 $readerPw = -join ($bytes | ForEach-Object { $chars[$_ % $chars.Length] })
 
 $sql = @'
+SET lock_timeout = '10s';
 DO $$ BEGIN
   IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'claude_reader') THEN
     CREATE ROLE claude_reader LOGIN;
@@ -69,8 +70,14 @@ ALTER ROLE claude_reader SET default_transaction_read_only = on;
 '@.Replace('__PW__', $readerPw)
 
 try {
-  $sql | & $psql.FullName -h localhost -U postgres -d peoples -v ON_ERROR_STOP=1 -q -P pager=off
-  if ($LASTEXITCODE -ne 0) { Fail "Couldn't create the login. Check the password, and that the peoples database exists (setup.ps1)." }
+  $sqlFile = Join-Path $env:TEMP "peoples-claude-reader.sql"
+  [IO.File]::WriteAllText($sqlFile, $sql, (New-Object System.Text.UTF8Encoding($false)))
+  Write-Host "Signing in to PostgreSQL..."
+  & $psql.FullName -h localhost -U postgres -d peoples -w -v ON_ERROR_STOP=1 -q -P pager=off -f $sqlFile
+  $code = $LASTEXITCODE
+  Remove-Item $sqlFile -ErrorAction SilentlyContinue
+  if ($code -ne 0) { Fail "Couldn't create the login (see the message above). Usually a wrong password, or pgAdmin is busy: close pgAdmin and run this again." }
+  Write-Host "Login created."
 } finally {
   Remove-Item Env:PGPASSWORD -ErrorAction SilentlyContinue
 }
@@ -79,10 +86,10 @@ try {
 Step "Testing the new login"
 $env:PGPASSWORD = $readerPw
 try {
-  $count = & $psql.FullName -h localhost -U claude_reader -d peoples -tAc "SELECT count(*) FROM information_schema.tables WHERE table_schema = 'peoples'"
+  $count = & $psql.FullName -h localhost -U claude_reader -d peoples -w -tAc "SELECT count(*) FROM information_schema.tables WHERE table_schema = 'peoples'"
   if ($LASTEXITCODE -ne 0) { Fail "The new login couldn't connect." }
   Write-Host "claude_reader can see $($count.Trim()) tables."
-  & $psql.FullName -h localhost -U claude_reader -d peoples -tAc "CREATE TABLE peoples.claude_write_test (x int)" 2>$null | Out-Null
+  & $psql.FullName -h localhost -U claude_reader -d peoples -w -tAc "CREATE TABLE peoples.claude_write_test (x int)" 2>$null | Out-Null
   if ($LASTEXITCODE -eq 0) { Fail "Warning: claude_reader was able to write. Stopping." }
   Write-Host "Confirmed it can't change anything."
 } finally {
