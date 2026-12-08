@@ -95,8 +95,12 @@ try {
   $count = & $psql.FullName -h localhost -U claude_reader -d peoples -w -tAc "SELECT count(*) FROM information_schema.tables WHERE table_schema = 'peoples'"
   if ($LASTEXITCODE -ne 0) { Fail "The new login couldn't connect." }
   Write-Host "claude_reader can see $($count.Trim()) tables."
-  & $psql.FullName -h localhost -U claude_reader -d peoples -w -tAc "CREATE TABLE peoples.claude_write_test (x int)" 2>$null | Out-Null
-  if ($LASTEXITCODE -eq 0) { Fail "Warning: claude_reader was able to write. Stopping." }
+  # This write is SUPPOSED to be refused; hide PostgreSQL's refusal message.
+  $ErrorActionPreference = "Continue"
+  & $psql.FullName -h localhost -U claude_reader -d peoples -w -tAc "CREATE TABLE peoples.claude_write_test (x int)" 2>&1 | Out-Null
+  $writeCode = $LASTEXITCODE
+  $ErrorActionPreference = "Stop"
+  if ($writeCode -eq 0) { Fail "Warning: claude_reader was able to write. Stopping." }
   Write-Host "Confirmed it can't change anything."
 } finally {
   Remove-Item Env:PGPASSWORD -ErrorAction SilentlyContinue
