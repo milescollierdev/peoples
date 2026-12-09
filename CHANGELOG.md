@@ -1,6 +1,8 @@
 # Changelog
 
 ## 9 December 2026
+- **Bonitas BonCap Chronic Medicine Formulary (June 2026)** sent to Peoples: 2,010 entries grouped by condition (30, e.g. Asthma, Hypertension) → drug class → ingredient. The nurse Formulary page labels chronic lists by Condition, shows funding comments and scheme rules, and the "On formulary" check (information only) names every formulary that lists a medicine. Spec: `docs/specs/2026-12-09-chronic-formulary.md`.
+- **Formularies in pgAdmin 4:** `database/formularies/load-formularies.ps1` loads Acute and Chronic into the local PostgreSQL copy. The converter now reads both Bonitas layouts.
 - **Complete record of Base44 instructions:** `docs/base44-instructions-log.md` lists all 125 messages sent to Base44 since the start (typed instructions word for word, spec-file instructions linked), plus the missing 4 Dec security-fix spec. Two messages containing a secret and a login are redacted.
 - Corrected the local-database guide: the export runs from `export-from-base44.js` in the browser (there is no in-app export page).
 - **Bonitas BonCore Acute Formulary 2027** in the nurse portal: 1,168 medicines browsable as section (therapeutic class) → subsection (active ingredient) → products, with search, body-system and schedule filters, and an "On formulary" badge while prescribing. Admin → Formularies imports further lists (Chronic next). Converter and local loader in `database/formularies/`.
