@@ -1,6 +1,16 @@
 # Changelog
 
 ## 9 December 2026
+- **Polish and error-proofing pass** (specs `2026-12-09-polish-and-error-proofing.md` + `-polish-follow-up.md`):
+  - No sideways scrolling on phones (Profile and Symptoms fixed, global guard); long isiXhosa/isiZulu words wrap.
+  - Back arrows only on sub-pages, returning to the parent page.
+  - Member translations finished: 58 more strings in each of the five languages (DONE, Your nurse, Your record, Save details, pharmacy timeline and status, scan consent line, form checks, confirmations).
+  - Home: missed visits show as "Missed visit" with "Book a new time"; locked steps say what unlocks them; only the next step is highlighted.
+  - Forms check as you type: SA ID (13 digits, real date, Luhn), SA mobile, height 100–230 cm, weight 25–300 kg; number keypad; Save says what's missing; "Saved" confirmation; "Leave without saving?".
+  - No double submits; friendly errors with Try again; "taking longer than usual" after 10 s.
+  - Confirmations with named buttons for sign-out, ending a call, leaving with edits and a nurse closing a visit.
+  - Member body text ≥ 15 px, helper text ≥ 12 px with AA contrast.
+  - Nurse portal: patient name, age and sex on cards (the lookup was silently failing), tidy top bar with an account menu, "Needs attention" group for missed scheduled visits, review panel before closing a visit.
 - **Bonitas BonCap Chronic Medicine Formulary (June 2026)** sent to Peoples: 2,010 entries grouped by condition (30, e.g. Asthma, Hypertension) → drug class → ingredient. The nurse Formulary page labels chronic lists by Condition, shows funding comments and scheme rules, and the "On formulary" check (information only) names every formulary that lists a medicine. Spec: `docs/specs/2026-12-09-chronic-formulary.md`.
 - **Formularies in pgAdmin 4:** `database/formularies/load-formularies.ps1` loads Acute and Chronic into the local PostgreSQL copy. The converter now reads both Bonitas layouts.
 - **Complete record of Base44 instructions:** `docs/base44-instructions-log.md` lists all 125 messages sent to Base44 since the start (typed instructions word for word, spec-file instructions linked), plus the missing 4 Dec security-fix spec. Two messages containing a secret and a login are redacted.
