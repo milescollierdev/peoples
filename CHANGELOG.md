@@ -1,6 +1,7 @@
 # Changelog
 
 ## 9 December 2026
+- **The nurse prescribes; the AI only suggests** (spec `2026-12-09-nurse-confirms-prescription.md`). Before this, the AI wrote the script when a visit closed, with no nurse review. Now closing a visit has a Medicines step: Ayo suggests, and the nurse must accept, edit or remove each line (no "accept all"), can add their own from the formularies, or choose "No medicines needed". Then the nurse reviews, ticks "I have checked these medicines and I am prescribing them", and signs. The server (`finalizeConsultation`) refuses to create a script without that tick and an explicit list, and builds the script only from the nurse's lines. The AI writes only after-care notes and translations of the directions. The script stores the prescriber, SANC number, authorisation, confirmation time, the AI suggestion and per-line source. The nurse roster has SANC and authorisation fields. Ending a call on the member's side no longer issues anything.
 - **Polish and error-proofing pass** (specs `2026-12-09-polish-and-error-proofing.md` + `-polish-follow-up.md`):
   - No sideways scrolling on phones (Profile and Symptoms fixed, global guard); long isiXhosa/isiZulu words wrap.
   - Back arrows only on sub-pages, returning to the parent page.
