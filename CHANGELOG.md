@@ -1,6 +1,8 @@
 # Changelog
 
 ## 9 December 2026
+- **Complete record of Base44 instructions:** `docs/base44-instructions-log.md` lists all 125 messages sent to Base44 since the start (typed instructions word for word, spec-file instructions linked), plus the missing 4 Dec security-fix spec. Two messages containing a secret and a login are redacted.
+- Corrected the local-database guide: the export runs from `export-from-base44.js` in the browser (there is no in-app export page).
 - **Bonitas BonCore Acute Formulary 2027** in the nurse portal: 1,168 medicines browsable as section (therapeutic class) → subsection (active ingredient) → products, with search, body-system and schedule filters, and an "On formulary" badge while prescribing. Admin → Formularies imports further lists (Chronic next). Converter and local loader in `database/formularies/`.
 - **Whole app follows the chosen language**: every member screen, email, SMS and AI-written summary. Health readings and names stay in English; dosage instructions show the translation with the English original underneath.
 - **South African medicine names** for new prescriptions (Paracetamol 500 mg).

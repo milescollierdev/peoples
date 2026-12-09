@@ -60,7 +60,7 @@ try {
   if (-not (Test-Path $ExportFile)) {
     Write-Host ""
     Write-Host "No export file found at $ExportFile" -ForegroundColor Yellow
-    Write-Host "The database is ready but empty. In Peoples, go to Admin > Export for PostgreSQL, then run this again."
+    Write-Host "The database is ready but empty. Ask Claude to refresh the database export (export-from-base44.js), then run this again."
   } else {
     Step "Loading $ExportFile"
     & $psql.FullName @common -d peoples -v WINDOWS=1 -v "file=$ExportFile" -f $import

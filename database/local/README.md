@@ -3,7 +3,7 @@
 This sets up a real PostgreSQL database on your computer and fills it with Peoples' live data. You get every member, face scan, consultation, prescription and order, in proper tables you can query. The app itself keeps running on Base44; this is your own copy, refreshed whenever you like.
 
 ```
-Peoples (Base44)  --  Admin > Export for PostgreSQL  -->  peoples-export.json
+Peoples (Base44)  --  export-from-base44.js (in the browser)  -->  peoples-export.json
                                                               |
                                           setup.ps1 (this folder)
                                                               v
@@ -22,7 +22,7 @@ Peoples (Base44)  --  Admin > Export for PostgreSQL  -->  peoples-export.json
 On **github.com/milescollierdev/peoples**, click **Code > Download ZIP** and unzip it, for example into `Documents\peoples`. The files you need are in `database\` and `database\local\`.
 
 ## Step 3: Export the data from Peoples
-In Peoples, open **Admin > Export for PostgreSQL > Download**. It saves `peoples-export.json` to your **Downloads** folder.
+Ask Claude to "refresh the database export". Claude opens Peoples in your Chrome (signed in as you, an admin) and runs `export-from-base44.js` there, which saves `peoples-export.json` to your **Downloads** folder. (There is no export button inside the app; an admin page for it was planned but never built.)
 
 The file contains members' health information. Keep it private, don't email it, and delete it after loading.
 
