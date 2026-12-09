@@ -20,7 +20,7 @@ The converter reads both Bonitas layouts (Acute with ATC/Schedule columns; Chron
 pip install openpyxl
 python convert-formulary.py BonCap_Chronic_Medicine_Formulary_June_2026.xlsx --scheme Bonitas --option BonCap --type chronic --year 2026 --name "BonCap Chronic Medicine Formulary June 2026"
 ```
-Then in Peoples: **Admin → Formularies → Import formulary** and choose the JSON. Locally (pgAdmin 4): right-click `load-formularies.ps1` → Run with PowerShell, or
+Then in Peoples: **Admin → Formularies → Import formulary** and choose the JSON. Locally (pgAdmin 4): double-click `load-formularies.bat`, or
 ```
 psql -h localhost -U postgres -d peoples -v WINDOWS=1 -v file=bonitas-boncap-chronic-2026.json -f formulary.sql
 ```
