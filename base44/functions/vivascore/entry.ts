@@ -485,7 +485,57 @@ async function getAvailability(cfg: Config, profileId: string) {
 
 // ---------- action: observations (server/05) ----------
 
-type Observations = { items: Array<{ type: string; name: string; value: string; date: string; status: string | null; num?: number | null }>; disclaimer: string };
+// VivaScore's overall score (healthScore on the Observation answer). This is the headline score;
+// Longevity_Score is one of the observations listed underneath it.
+type HealthScore = {
+  score: number;
+  previousScore: number | null;
+  benchmark: string | null;
+  benchmarkScore: number | null;
+  calculatedAt: string | null;
+  insights: Array<{ heading: string | null; text: string }>;
+};
+type Observations = {
+  items: Array<{ type: string; name: string; value: string; date: string; status: string | null; num?: number | null }>;
+  disclaimer: string;
+  healthScore: HealthScore | null;
+};
+const MAX_INSIGHTS = 5;
+const int = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? Math.round(v) : null);
+const text = (v: unknown, max = 600) => (typeof v === "string" && v.trim() ? v.trim().slice(0, max) : null);
+
+// Insight text can hold placeholders, filled from templateVariables: {name} or {{name}}.
+function fillTemplate(t: string, vars: unknown): string {
+  if (!isObject(vars)) return t;
+  return t.replace(/\{\{?\s*([A-Za-z0-9_.-]+)\s*\}?\}/g, (whole, key: string) => {
+    const v = (vars as Record<string, unknown>)[key];
+    return typeof v === "string" || typeof v === "number" ? String(v) : whole;
+  });
+}
+
+function parseHealthScore(h: unknown): HealthScore | null {
+  if (!isObject(h)) return null;
+  const score = int(h.score) ?? int(h.healthScore); // healthScore is the deprecated name
+  if (score === null) return null;
+  const insights = (Array.isArray(h.insights) ? h.insights : [])
+    .filter(isObject)
+    .map((i, idx) => ({ i, idx, order: int(i.impactOrder) ?? Number.POSITIVE_INFINITY }))
+    .sort((a, b) => (a.order === b.order ? a.idx - b.idx : a.order < b.order ? -1 : 1))
+    .map(({ i }) => {
+      const raw = text(i.insightText, 1000);
+      return raw ? { heading: text(i.heading, 200), text: fillTemplate(raw, i.templateVariables).slice(0, 600) } : null;
+    })
+    .filter((x): x is { heading: string | null; text: string } => x !== null)
+    .slice(0, MAX_INSIGHTS);
+  return {
+    score,
+    previousScore: int(h.previousScore) ?? int(h.previousHealthScore),
+    benchmark: text(h.benchmark, 80),
+    benchmarkScore: int(h.benchmarkScore),
+    calculatedAt: normaliseDate(h.dateCalculated),
+    insights,
+  };
+}
 const RANGE_LEVELS = ["Poor", "Fair", "Average", "Good", "Excellent"];
 
 async function fetchObservations(cfg: Config, profileId: string, language: string): Promise<Observations> {
@@ -495,7 +545,7 @@ async function fetchObservations(cfg: Config, profileId: string, language: strin
   );
   if (r.status === 404) {
     await drain(r);
-    return { items: [], disclaimer: DEFAULT_DISCLAIMER }; // profile not known yet = no results yet
+    return { items: [], disclaimer: DEFAULT_DISCLAIMER, healthScore: null }; // profile not known yet = no results yet
   }
   if (r.status !== 200) {
     await drain(r);
@@ -528,7 +578,7 @@ async function fetchObservations(cfg: Config, profileId: string, language: strin
     kept.push({ order, idx, item: { type, name, value, date, status, num } });
   });
   kept.sort((a, b) => (a.order === b.order ? a.idx - b.idx : a.order < b.order ? -1 : 1));
-  return { items: kept.map((k) => k.item), disclaimer: disclaimer ?? DEFAULT_DISCLAIMER };
+  return { items: kept.map((k) => k.item), disclaimer: disclaimer ?? DEFAULT_DISCLAIMER, healthScore: parseHealthScore(b.healthScore) };
 }
 
 // 2-hour cache in a Base44 entity, with a generation counter on the profile record so a
@@ -552,7 +602,10 @@ async function getObservations(base44: any, cfg: Config, userId: string, profile
       Number(row.generation) === gen && Date.now() - Date.parse(String(row.fetched_at)) < CACHE_TTL_MS
     );
     if (hit) {
-      try { return JSON.parse(String(hit.payload)) as Observations; } catch { /* refetch */ }
+      try {
+        const cached = JSON.parse(String(hit.payload)) as Observations;
+        return { ...cached, healthScore: cached.healthScore ?? null }; // entries cached before healthScore existed
+      } catch { /* refetch */ }
     }
   }
 
@@ -577,7 +630,11 @@ async function getObservations(base44: any, cfg: Config, userId: string, profile
 
 // Contract fields only (the numeric value stays on the server).
 function publicObservations(o: Observations): Observations {
-  return { disclaimer: o.disclaimer, items: o.items.map(({ type, name, value, date, status }) => ({ type, name, value, date, status })) };
+  return {
+    disclaimer: o.disclaimer,
+    healthScore: o.healthScore ?? null,
+    items: o.items.map(({ type, name, value, date, status }) => ({ type, name, value, date, status })),
+  };
 }
 
 // ---------- action: applyToFaceScan (Peoples) ----------
@@ -598,7 +655,7 @@ async function applyToFaceScan(base44: any, cfg: Config, user: { id?: string; em
   if (!row || !owner) throw new ApiError(404, "not_found", "Scan record not found.");
 
   if (row.vitals_source === "vivascore") {
-    return { applied: true, vitals: row.vitals ?? null, results: row.vivascore_results ?? [] };
+    return { applied: true, vitals: row.vitals ?? null, results: row.vivascore_results ?? [], healthScore: row.vivascore_health_score ?? null };
   }
 
   const createdAt = Date.parse(normaliseDate(row.created_date) ?? "");
@@ -616,7 +673,7 @@ async function applyToFaceScan(base44: any, cfg: Config, user: { id?: string; em
   const pulse = pick(PULSE_TYPES);
   const sys = pick(SYSTOLIC_TYPES);
   const dia = pick(DIASTOLIC_TYPES);
-  if (!fresh.length) return { applied: false, vitals: null, results: [] }; // not in yet: the page retries
+  if (!fresh.length) return { applied: false, vitals: null, results: [], healthScore: null }; // not in yet: the page retries
 
   const vitals: Record<string, number> = {};
   if (pulse) vitals.pulse_rate = Math.round(pulse.num as number);
@@ -627,13 +684,21 @@ async function applyToFaceScan(base44: any, cfg: Config, user: { id?: string; em
   // Blood pressure numbers only appear if VivaScore has enabled them for the account.
   const results = fresh.map(({ type, name, value, date, status }) => ({ type, name, value, date, status }));
 
+  // The headline score as it stands right after this scan.
+  const healthScore = obs.healthScore ?? null;
+  const base = { vitals, vitals_source: "vivascore", vivascore_results: results, vivascore_measured_at: new Date().toISOString() };
   try {
-    await FS.update(row.id, { vitals, vitals_source: "vivascore", vivascore_results: results, vivascore_measured_at: new Date().toISOString() });
+    await FS.update(row.id, healthScore ? { ...base, vivascore_health_score: healthScore } : base);
   } catch {
-    // FaceScan schema without the extra fields: store the vitals alone.
-    await FS.update(row.id, { vitals });
+    try {
+      // FaceScan schema without vivascore_health_score yet: keep everything else.
+      await FS.update(row.id, base);
+    } catch {
+      // FaceScan schema without the extra fields: store the vitals alone.
+      await FS.update(row.id, { vitals });
+    }
   }
-  return { applied: true, vitals, results };
+  return { applied: true, vitals, results, healthScore };
 }
 
 // ---------- handler ----------

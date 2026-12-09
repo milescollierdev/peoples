@@ -1,5 +1,21 @@
 # Changelog
 
+## 9 December 2026
+- **Bonitas BonCore Acute Formulary 2027** in the nurse portal: 1,168 medicines browsable as section (therapeutic class) → subsection (active ingredient) → products, with search, body-system and schedule filters, and an "On formulary" badge while prescribing. Admin → Formularies imports further lists (Chronic next). Converter and local loader in `database/formularies/`.
+- **Whole app follows the chosen language**: every member screen, email, SMS and AI-written summary. Health readings and names stay in English; dosage instructions show the translation with the English original underneath.
+- **South African medicine names** for new prescriptions (Paracetamol 500 mg).
+- **Anti-inflammatory safety warning** for nurses when the member is dehydrated or has high blood pressure; the nurse must acknowledge it. The app never changes a prescription by itself.
+- Scans always save their date; identity checks no longer stay "under review"; the symptom record keeps the member's own words.
+
+## 8 December 2026
+- **Language picker on every sign-in page** (quiet "English ⌄" pill) and all sign-in screens translated into five languages; the choice is saved to the profile.
+- **Local PostgreSQL copy** running on Windows, with a read-only login so Claude can answer questions about the data.
+
+## 7 December 2026 (later)
+- **HealthScore headline** from VivaScore with five personal insights.
+- **My scans**: history of every scan with trend charts.
+- Third security round.
+
 ## 7 December 2026
 - **Own database and API:** a PostgreSQL schema covering every data element in the app (38 tables), an ERD, DTOs for every table, and a REST API (108 endpoints, OpenAPI contract, 30 integration tests). This lets Peoples run on its own backend when needed.
 - **Google Maps** switched on for address search, with the key limited to Peoples' own web addresses and the three Maps services it uses.
