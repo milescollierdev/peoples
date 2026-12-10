@@ -1,5 +1,14 @@
 # Changelog
 
+## 10 December 2026
+- **VivaScore face scan now runs inside the app** (VivaScore Health Scan for Web, embedded pack 1.0.0; VivaScore whitelisted peopleshealth.app). Tapping Start face scan opens a Peoples scan screen instead of VivaScore's website. Base44 can't set the special browser headers the scanner needs, so a small service worker serves the scanner files with those headers from inside the app. If a phone can't run it, the member is sent to VivaScore's hosted page as before, so no one is blocked.
+  - `vivascore` function: the session also returns the scan request and session id.
+  - `VivaScoreStep.jsx`: hands over to the in-app scan screen (new fingerprint `12e2e49fbdd62f3e`). `entry.ts` → `c4fc0f55aa02e405`, `scanStrings.js` → `c4f58940eda1c7c6`, `HealthScanReturn.jsx` unchanged.
+  - New `src/vendor/viva-scan/` (scan screen, service worker, README). The 22 VivaScore pack files are stored in Base44 with a `.txt` suffix and match the pack exactly.
+  - Busy and error wording in all 5 languages.
+  - Specs 134-135. Published Private.
+  - Tested on the Base44 preview: the scan screen opens isolated, the scanner loads, all model files are served, and a dummy request ends on the "not completed" screen as expected. A real scan on a phone at peopleshealth.app is the last check.
+
 ## 9 December 2026
 - **Security round 4** (spec `2026-12-09-security-round-4.md`): Prescription and MedicineOrder records are readable only by the member they belong to; create/update/delete are admin-only (nurses work through the checked careDesk and finalizeConsultation functions). `staffLookup` needs a signed-in user and never returns an email; **nurses now sign in with their work email** (wording in all 5 languages). Code defaults for plans_without_payment, nsfas_skip_face_check, card_face_unlock_bypass, admin_skip_scan and admin_bypass_payment_wall are now the safe value (the live plans_without_payment row is still ON and was not changed). Every member-data function was audited. Re-scan: 12 → 9 issues, 8 of them the secret names still to be added in Base44 Secrets.
 - **Security round 5** (spec `2026-12-09-security-round-5-triage-prompt.md`): hardens the triage, careDesk suggest and finalizeConsultation prompts against member-written instructions (fenced transcript, schema-checked output that fails safe to urgent, code-checked red flags the model can't lower, labelled AI summary for the nurse).
