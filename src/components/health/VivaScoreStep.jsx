@@ -7,13 +7,14 @@
 //                  profile={{ ageInYears, heightInCm, weightInKg, gender }}   // any may be missing
 //                  onComplete={(vitals, results) => reloadScan()} />
 // If faceScanId is missing, createFaceScan() is called right before the scan starts.
-// It handles both halves: before the scan (form + start) and after coming back from VivaScore
-// (localStorage "healthScanPending" set by the /health-scan/return page).
+// It handles both halves: before the scan (form + start) and after the scan
+// (localStorage "healthScanPending", set by the in-app scan page or by the /health-scan/return page).
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { base44 } from "@/api/base44Client";
 import { Button } from "@/components/ui/button";
 import { Loader2 } from "lucide-react";
 import { useScanText } from "@/components/health/scanStrings";
+import vivaSwUrl from "../../vendor/viva-scan/sw.js?url";
 
 const APP_LANGUAGE = "en-ZA";
 const RETRY_OFFSETS_MS = [5_000, 15_000, 30_000];
@@ -69,6 +70,81 @@ export function isVivaScorePending(faceScanId) {
   if (ss.get("healthScanPending") !== "1") return false;
   const stored = ss.get("healthScanFaceScanId");
   return !faceScanId || !stored || stored === faceScanId;
+}
+
+// ---------- in-app (embedded) scan ----------
+// VivaScore's <viva-scan> (web embedded pack 1.0.0) runs on a small Peoples scan screen at
+// <static folder>/viva/scan.html. Base44 only serves built files with hashed names, so the pack is
+// kept in src/vendor/viva-scan/ (each file with an extra ".txt" so the build copies it unchanged),
+// and a service worker (src/vendor/viva-scan/sw.js) serves them back under their original names in
+// one folder, with the cross-origin isolation headers the camera engine needs. Only that folder is
+// affected. The scan request goes over in sessionStorage (this tab only, removed when the scan
+// starts), with the wording in the app's language. On success the scan screen sets the same
+// "healthScanPending" keys as /health-scan/return and comes back to /scan, where <Finishing> saves
+// the readings on the server. If anything here fails, the member goes to VivaScore's own page.
+const VIVA_FILES = import.meta.glob("../../vendor/viva-scan/**/*.txt", { query: "?url", import: "default", eager: true });
+const HANDOFF_KEY = "vivaScanHandoff";
+const PAGE_STRINGS = [
+  "faceScan", "preparing", "busyCheck", "busyLoad", "busyCamera", "busySubmit", "complete", "returning",
+  "notCompleted", "hintCamera", "hintLight", "hintConnection", "hintNotAllowed", "tryAgain", "backToScan", "startFail",
+];
+
+function canEmbed() {
+  try {
+    return "serviceWorker" in navigator && window.isSecureContext && typeof sessionStorage !== "undefined"
+      && !isInsideFrame() && Object.keys(VIVA_FILES).length > 0;
+  } catch { return false; }
+}
+
+function vivaFileMap() {
+  const map = {};
+  for (const [key, url] of Object.entries(VIVA_FILES)) {
+    const name = key.split("/vendor/viva-scan/")[1].replace(/\.txt$/, "");
+    map[name] = new URL(url, window.location.href).href;
+  }
+  return map;
+}
+
+function whenActivated(reg) {
+  return new Promise((resolve, reject) => {
+    const worker = reg.installing || reg.waiting;
+    if (!worker) { if (reg.active) resolve(); else reject(new Error("no worker")); return; }
+    const timer = setTimeout(() => reject(new Error("timeout")), 15_000);
+    worker.addEventListener("statechange", () => {
+      if (worker.state === "activated") { clearTimeout(timer); resolve(); }
+      if (worker.state === "redundant") { clearTimeout(timer); reject(new Error("redundant")); }
+    });
+  });
+}
+
+// Registers the scan service worker and returns the scan screen's address.
+async function prepareEmbeddedScan() {
+  const swUrl = new URL(vivaSwUrl, window.location.href);
+  const scope = new URL("./viva/", swUrl).pathname;
+  const reg = await navigator.serviceWorker.register(
+    `${swUrl.pathname}?m=${encodeURIComponent(JSON.stringify(vivaFileMap()))}`, { scope },
+  );
+  await whenActivated(reg);
+  return `${scope}scan.html`;
+}
+
+async function handOffToEmbeddedScan(data, s) {
+  const strings = {};
+  for (const k of PAGE_STRINGS) strings[k] = s(k);
+  try {
+    const page = await prepareEmbeddedScan();
+    sessionStorage.setItem(HANDOFF_KEY, JSON.stringify({
+      request: data.request,
+      fallbackUrl: data.redirectUrl, // VivaScore's own page, only if the in-app scan can't run on this device
+      at: Date.now(),
+      back: "/scan",
+      strings,
+    }));
+    window.location.assign(page);
+  } catch {
+    try { sessionStorage.removeItem(HANDOFF_KEY); } catch { /* ignore */ }
+    window.location.assign(data.redirectUrl);
+  }
 }
 
 async function callVivaScore(action, payload = {}) {
@@ -181,6 +257,11 @@ function StartForm({ faceScanId, createFaceScan, profile }) {
       ss.set("healthScanStartedAt", new Date().toISOString());
       ss.set("healthScanFaceScanId", scanId);
       setLeaving(true);
+      if (r.data.request && canEmbed()) {
+        // In-app scan: our own scan screen on this site runs VivaScore's <viva-scan> element.
+        handOffToEmbeddedScan(r.data, s);
+        return;
+      }
       window.location.assign(r.data.redirectUrl); // same tab, at once, used once, never stored
       return;
     }

@@ -2,7 +2,8 @@
 //
 // Built from the VivaScore Health Scan web pack 1.0.11 (server/ docs + CONTRACT.md).
 // One function, three actions, sent by the pages with base44.functions.invoke("vivascore", {...}):
-//   { action: "session",      language, userAgent, profile: {...} }  -> start a scan, returns redirectUrl
+//   { action: "session",      language, userAgent, profile: {...} }  -> start a scan, returns redirectUrl,
+//                                                                       plus request ("r") and sessionId for the in-app <viva-scan>
 //   { action: "availability", language }                             -> scan limit (scanAllowed, nextScanAllowed)
 //   { action: "observations", language, refresh: true|false }        -> results
 //
@@ -450,11 +451,18 @@ async function startSession(cfg: Config, profileId: string, profile: Profile, la
       console.error("vivascore: RequestSession returned no redirectUrl");
       throw unavailable();
     }
-    return { scanAllowed: true, redirectUrl: b.redirectUrl, message: null, nextScanAllowed: null };
+    // Embedded scan (<viva-scan>): the element takes the "r" scan request from redirectUrl.
+    // redirectUrl stays as the fallback (VivaScore's own page) when the in-app scan can't run.
+    let request: string | null = null;
+    try { request = new URL(b.redirectUrl).searchParams.get("r"); } catch { request = null; }
+    const sessionId = typeof b.sessionId === "string" && b.sessionId ? b.sessionId : null;
+    return { scanAllowed: true, redirectUrl: b.redirectUrl, request, sessionId, message: null, nextScanAllowed: null };
   }
   return {
     scanAllowed: false,
     redirectUrl: null,
+    request: null,
+    sessionId: null,
     message: typeof b.errorMessage === "string" ? b.errorMessage : null,
     nextScanAllowed: normaliseDate(b.nextScanAllowed),
   };

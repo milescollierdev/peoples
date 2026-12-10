@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex">
+  <title>Peoples · Face scan</title>
+  <link rel="stylesheet" href="./scan.css">
+</head>
+<body>
+  <!-- Peoples in-app face scan. Runs VivaScore's <viva-scan> element (./viva-scan.js, unchanged from the pack). -->
+  <header class="bar">
+    <a class="back" id="back" href="/scan" aria-label="Back">&larr;</a>
+    <h1 id="title">Face scan</h1>
+  </header>
+  <p id="scan-busy" role="status" aria-live="polite" hidden></p>
+  <div id="scan-container"></div>
+  <main id="message" class="message" hidden>
+    <div class="spinner" id="spinner" aria-hidden="true"></div>
+    <h2 id="msg-title"></h2>
+    <p id="msg-text"></p>
+    <div class="actions" id="actions" hidden>
+      <a class="btn primary" id="retry" href="/scan"></a>
+    </div>
+  </main>
+  <script type="module" src="./scan.js"></script>
+</body>
+</html>

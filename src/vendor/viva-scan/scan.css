@@ -1,0 +1,34 @@
+:root { --brand: #1f5fd6; --ink: #111827; --muted: #6b7280; --bg: #ffffff; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; font-size: 16px; }
+.bar { display: flex; align-items: center; gap: 8px; height: 56px; padding: 0 12px;
+  padding-top: env(safe-area-inset-top); border-bottom: 1px solid #eef0f3; }
+.bar h1 { font-size: 18px; font-weight: 600; margin: 0; }
+.back { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px;
+  border-radius: 999px; color: var(--ink); text-decoration: none; font-size: 22px; }
+.back:hover { background: #f3f4f6; }
+/* The element needs a definite height (pack: 03-styling-the-scan-area.md). Full width on phones,
+   a large rounded panel on desktops. */
+#scan-container { height: calc(100vh - 56px); height: calc(100dvh - 56px - env(safe-area-inset-top)); }
+#scan-container:empty { display: none; }
+#scan-container viva-scan { display: block; height: 100%; }
+@media (min-width: 768px) {
+  #scan-container { max-width: 1100px; margin: 20px auto; height: calc(100dvh - 96px);
+    border-radius: 22px; overflow: hidden; box-shadow: 0 4px 24px rgba(17, 24, 39, 0.12); }
+}
+#scan-busy { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; margin: 0; padding: 14px 16px;
+  padding-bottom: calc(14px + env(safe-area-inset-bottom)); text-align: center; font-size: 15px;
+  background: #eef4ff; color: var(--ink); }
+.message { max-width: 420px; margin: 0 auto; padding: 48px 24px; text-align: center; }
+.message h2 { font-size: 20px; margin: 16px 0 8px; }
+.message p { color: var(--muted); line-height: 1.5; margin: 0; }
+.spinner { width: 40px; height: 40px; margin: 0 auto; border-radius: 50%;
+  border: 4px solid #dbe5fb; border-top-color: var(--brand); animation: spin 0.9s linear infinite; }
+.spinner[hidden] { display: none; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.actions { margin-top: 24px; display: flex; flex-direction: column; gap: 10px; }
+.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 20px;
+  border-radius: 999px; font-weight: 600; text-decoration: none; }
+.btn.primary { background: var(--brand); color: #fff; }
+@media (prefers-reduced-motion: reduce) { .spinner { animation: none; } }
