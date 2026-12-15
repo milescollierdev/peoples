@@ -1,6 +1,8 @@
 # Changelog
 
 ## 15 December 2026
+- **Score groups on the score card (VivaScore's advice, Willie 15 Dec):** `vivascore` now saves the score's groups and overall level (hand edit, fingerprint → 274bd3fa18ecf6dd). The card shows Heart & Blood Pressure, Activity & Movement, Metabolic & Weight and Mind & Mood with their scores, levels and change; tips moved under "Tips for you"; scan chips show the time when a day has several scans. Published Private.
+- Checked Miles's "67 / Same as last time": it was accurate. There were two real scans (15:35 and 15:38), both scored 67 by VivaScore. No data changed.
 - **Polish pass 3** (spec `2026-12-15-polish-pass-3.md`, instructions 140–142), published Private:
   - No supplier names on member screens or in AI text ("Health score", "Longevity score", "face-scan readings"). The consent line and legal pages still name the scan partner, as a privacy disclosure.
   - Raw `sweep.scan.consent…` and `scans.subtitle` keys replaced with real text.
