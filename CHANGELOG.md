@@ -1,6 +1,7 @@
 # Changelog
 
 ## 15 December 2026
+- **Sent to Base44: visit summaries, HIV privacy rule and live script suggestion** (spec `2026-12-15-visit-summaries-and-live-script.md`). ICD-10 codes on every visit; a nurse summary and a plain-language patient summary on close; no patient summary (and neutral emails/SMS) for HIV codes B20–B24 and Z21; an information-only "Suggested script (Ayo)" panel during the visit. Build in progress.
 - **Miles's new address gets admin and nurse-portal access.** miles@peopleshealth.co.za is now an admin (was user), and staff roster entry PN-0001 now uses that email instead of miles@eishcare.com (an alias since 9 Dec). No code changed. may_prescribe on PN-0001 stays off.
 - Willie Burger (VivaScore) approved as an app user so he can test the embedded scan.
 
