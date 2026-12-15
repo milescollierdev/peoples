@@ -1,5 +1,9 @@
 # Changelog
 
+## 15 December 2026
+- **Miles's new address gets admin and nurse-portal access.** miles@peopleshealth.co.za is now an admin (was user), and staff roster entry PN-0001 now uses that email instead of miles@eishcare.com (an alias since 9 Dec). No code changed. may_prescribe on PN-0001 stays off.
+- Willie Burger (VivaScore) approved as an app user so he can test the embedded scan.
+
 ## 10 December 2026
 - **VivaScore face scan now runs inside the app** (VivaScore Health Scan for Web, embedded pack 1.0.0; VivaScore whitelisted peopleshealth.app). Tapping Start face scan opens a Peoples scan screen instead of VivaScore's website. Base44 can't set the special browser headers the scanner needs, so a small service worker serves the scanner files with those headers from inside the app. If a phone can't run it, the member is sent to VivaScore's hosted page as before, so no one is blocked.
   - `vivascore` function: the session also returns the scan request and session id.
