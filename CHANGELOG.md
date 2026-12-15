@@ -1,6 +1,15 @@
 # Changelog
 
 ## 15 December 2026
+- **Polish pass 3** (spec `2026-12-15-polish-pass-3.md`, instructions 140–142), published Private:
+  - No supplier names on member screens or in AI text ("Health score", "Longevity score", "face-scan readings"). The consent line and legal pages still name the scan partner, as a privacy disclosure.
+  - Raw `sweep.scan.consent…` and `scans.subtitle` keys replaced with real text.
+  - My scans: no stuck "Under review"; "Scan not completed" for scans without readings; one trend point per day; tidy spacing.
+  - One missed-visit rule on Home, Visits, Consultation, the video room and the nurse queue. Unassigned or nameless nurses show an icon instead of "Yn".
+  - Home shows a single next step.
+  - Plans say "facial health scan" and "Symptom check with Ayo".
+  - Nurse queue counts and member names fixed.
+  - No data changed. The 4 VivaScore fingerprints are unchanged.
 - **Test data removed (Miles confirmed):** the 18 Nov "kak" test visit: SymptomSession 6afdbc1baae6ce3b5d688bce, Consultation 6afdbfe4fea43a171dc1bccf, Prescription 6afdbffc4928f78c13e1e74a and MedicineOrder RX-652558. Nothing else was linked or touched.
 - **Sent to Base44: visit summaries, HIV privacy rule and live script suggestion** (spec `2026-12-15-visit-summaries-and-live-script.md`). ICD-10 codes on every visit; a nurse summary and a plain-language patient summary on close; no patient summary (and neutral emails/SMS) for HIV codes B20–B24 and Z21; an information-only "Suggested script (Ayo)" panel during the visit. **Built and published (Private).** Codes live on a new clinician-only VisitNote record (the consultation is member-readable). The close-visit flow is now Diagnosis → Medicines → Review and sign, with 63 common ICD-10 codes plus any valid typed code. For HIV visits the server also clears the script's member-facing notes; the prescription lines are unchanged. The 4 VivaScore fingerprints are unchanged.
 - **Miles's new address gets admin and nurse-portal access.** miles@peopleshealth.co.za is now an admin (was user), and staff roster entry PN-0001 now uses that email instead of miles@eishcare.com (an alias since 9 Dec). No code changed. may_prescribe on PN-0001 stays off.
