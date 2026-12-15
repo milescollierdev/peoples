@@ -501,7 +501,11 @@ type HealthScore = {
   benchmark: string | null;
   benchmarkScore: number | null;
   calculatedAt: string | null;
+  level: string | null; // rangeLevel of the overall score: Poor, Fair, Average, Good or Excellent
   insights: Array<{ heading: string | null; text: string }>;
+  // The groups that build the score (biometricDataPoints), as VivaScore advised (Willie, 15 Dec 2026):
+  // Heart & Blood Pressure, Activity & Movement, Metabolic & Weight, Mind & Mood.
+  groups: Array<{ key: string; name: string; score: number | null; previousScore: number | null; level: string | null }>;
 };
 type Observations = {
   items: Array<{ type: string; name: string; value: string; date: string; status: string | null; num?: number | null }>;
@@ -541,8 +545,33 @@ function parseHealthScore(h: unknown): HealthScore | null {
     benchmark: text(h.benchmark, 80),
     benchmarkScore: int(h.benchmarkScore),
     calculatedAt: normaliseDate(h.dateCalculated),
+    level: levelOf(h.rangeLevel),
     insights,
+    groups: parseGroups(h.biometricDataPoints),
   };
+}
+const MAX_GROUPS = 8;
+function levelOf(v: unknown): string | null {
+  const t = text(v, 20);
+  return t && ["Poor", "Fair", "Average", "Good", "Excellent"].includes(t) ? t : null;
+}
+function parseGroups(list: unknown): HealthScore["groups"] {
+  return (Array.isArray(list) ? list : [])
+    .filter(isObject)
+    .map((g) => {
+      const key = text(g.group, 60) ?? text(g.dataPointType, 60);
+      const name = text(g.biometric, 80) ?? key;
+      if (!key || !name) return null;
+      return {
+        key,
+        name,
+        score: int(g.groupScore) ?? int(g.calculatedGroupScore),
+        previousScore: int(g.previousGroupScore),
+        level: levelOf(g.rangeLevel),
+      };
+    })
+    .filter((x): x is HealthScore["groups"][number] => x !== null)
+    .slice(0, MAX_GROUPS);
 }
 const RANGE_LEVELS = ["Poor", "Fair", "Average", "Good", "Excellent"];
 
